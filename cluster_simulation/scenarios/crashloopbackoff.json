@@ -1,0 +1,506 @@
+{
+  "metadata": {
+    "scenario": "crashloopbackoff",
+    "description": "payment-api deployment crash-loops because DATABASE_URL references stale credentials after a DB password rotation",
+    "cluster_name": "koby-demo-cluster"
+  },
+  "nodes": {
+    "worker-node-1": {
+      "name": "worker-node-1",
+      "status": "Ready",
+      "roles": ["worker"],
+      "capacity": {
+        "cpu": "4",
+        "memory": "8Gi",
+        "pods": "110"
+      },
+      "allocatable": {
+        "cpu": "3920m",
+        "memory": "7548Mi",
+        "pods": "110"
+      },
+      "taints": [],
+      "labels": {
+        "kubernetes.io/hostname": "worker-node-1",
+        "kubernetes.io/arch": "amd64",
+        "kubernetes.io/os": "linux",
+        "node-role.kubernetes.io/worker": ""
+      },
+      "conditions": [
+        {"type": "MemoryPressure", "status": "False", "reason": "KubeletHasSufficientMemory", "message": "kubelet has sufficient memory available"},
+        {"type": "DiskPressure",   "status": "False", "reason": "KubeletHasNoDiskPressure",   "message": "kubelet has no disk pressure"},
+        {"type": "PIDPressure",    "status": "False", "reason": "KubeletHasSufficientPID",     "message": "kubelet has sufficient PID available"},
+        {"type": "Ready",          "status": "True",  "reason": "KubeletReady",                "message": "kubelet is posting ready status"}
+      ],
+      "allocated_pods": 12
+    },
+    "worker-node-2": {
+      "name": "worker-node-2",
+      "status": "Ready",
+      "roles": ["worker"],
+      "capacity": {
+        "cpu": "4",
+        "memory": "8Gi",
+        "pods": "110"
+      },
+      "allocatable": {
+        "cpu": "3920m",
+        "memory": "7548Mi",
+        "pods": "110"
+      },
+      "taints": [],
+      "labels": {
+        "kubernetes.io/hostname": "worker-node-2",
+        "kubernetes.io/arch": "amd64",
+        "kubernetes.io/os": "linux",
+        "node-role.kubernetes.io/worker": ""
+      },
+      "conditions": [
+        {"type": "MemoryPressure", "status": "False", "reason": "KubeletHasSufficientMemory", "message": "kubelet has sufficient memory available"},
+        {"type": "DiskPressure",   "status": "False", "reason": "KubeletHasNoDiskPressure",   "message": "kubelet has no disk pressure"},
+        {"type": "PIDPressure",    "status": "False", "reason": "KubeletHasSufficientPID",     "message": "kubelet has sufficient PID available"},
+        {"type": "Ready",          "status": "True",  "reason": "KubeletReady",                "message": "kubelet is posting ready status"}
+      ],
+      "allocated_pods": 14
+    },
+    "worker-node-3": {
+      "name": "worker-node-3",
+      "status": "Ready",
+      "roles": ["worker"],
+      "capacity": {
+        "cpu": "4",
+        "memory": "8Gi",
+        "pods": "110"
+      },
+      "allocatable": {
+        "cpu": "3920m",
+        "memory": "7548Mi",
+        "pods": "110"
+      },
+      "taints": [],
+      "labels": {
+        "kubernetes.io/hostname": "worker-node-3",
+        "kubernetes.io/arch": "amd64",
+        "kubernetes.io/os": "linux",
+        "node-role.kubernetes.io/worker": ""
+      },
+      "conditions": [
+        {"type": "MemoryPressure", "status": "False", "reason": "KubeletHasSufficientMemory", "message": "kubelet has sufficient memory available"},
+        {"type": "DiskPressure",   "status": "False", "reason": "KubeletHasNoDiskPressure",   "message": "kubelet has no disk pressure"},
+        {"type": "PIDPressure",    "status": "False", "reason": "KubeletHasSufficientPID",     "message": "kubelet has sufficient PID available"},
+        {"type": "Ready",          "status": "True",  "reason": "KubeletReady",                "message": "kubelet is posting ready status"}
+      ],
+      "allocated_pods": 11
+    }
+  },
+  "namespaces": {
+    "production": {
+      "pods": {
+        "payment-api-7d9f8b6c4-xk2mp": {
+          "name": "payment-api-7d9f8b6c4-xk2mp",
+          "namespace": "production",
+          "phase": "Running",
+          "node_name": "worker-node-1",
+          "labels": {
+            "app": "payment-api",
+            "pod-template-hash": "7d9f8b6c4"
+          },
+          "conditions": [
+            {"type": "Initialized",   "status": "True",  "reason": null,              "message": null},
+            {"type": "Ready",         "status": "False", "reason": "ContainersNotReady", "message": "containers with unready status: [payment-api]"},
+            {"type": "ContainersReady","status": "False", "reason": "ContainersNotReady", "message": "containers with unready status: [payment-api]"},
+            {"type": "PodScheduled",  "status": "True",  "reason": null,              "message": null}
+          ],
+          "restart_count": 7,
+          "containers": [
+            {
+              "name": "payment-api",
+              "image": "mycompany/payment-api:v1.4.2",
+              "ready": false,
+              "restart_count": 7,
+              "state": "waiting",
+              "state_reason": "CrashLoopBackOff",
+              "state_message": "back-off 5m0s restarting failed container=payment-api pod=payment-api-7d9f8b6c4-xk2mp_production"
+            }
+          ],
+          "logs": {
+            "payment-api": [
+              "2024-01-15T08:23:41Z INFO  payment-api v1.4.2 starting up",
+              "2024-01-15T08:23:41Z INFO  Loading configuration from environment",
+              "2024-01-15T08:23:41Z INFO  DATABASE_URL resolved: postgres://payments_user:***@postgres-primary.production.svc.cluster.local:5432/payments_db",
+              "2024-01-15T08:23:41Z INFO  Connecting to PostgreSQL at postgres-primary.production.svc.cluster.local:5432",
+              "2024-01-15T08:23:41Z INFO  Attempting database connection (attempt 1/3)...",
+              "2024-01-15T08:23:42Z ERROR Connection attempt 1 failed: FATAL: password authentication failed for user \"payments_user\"",
+              "2024-01-15T08:23:43Z INFO  Attempting database connection (attempt 2/3)...",
+              "2024-01-15T08:23:44Z ERROR Connection attempt 2 failed: FATAL: password authentication failed for user \"payments_user\"",
+              "2024-01-15T08:23:45Z INFO  Attempting database connection (attempt 3/3)...",
+              "2024-01-15T08:23:46Z ERROR Connection attempt 3 failed: FATAL: password authentication failed for user \"payments_user\"",
+              "2024-01-15T08:23:46Z FATAL Cannot establish database connection after 3 attempts. Exiting.",
+              "2024-01-15T08:23:46Z ERROR exit status 1"
+            ]
+          }
+        },
+        "payment-api-7d9f8b6c4-n7ptv": {
+          "name": "payment-api-7d9f8b6c4-n7ptv",
+          "namespace": "production",
+          "phase": "Running",
+          "node_name": "worker-node-2",
+          "labels": {
+            "app": "payment-api",
+            "pod-template-hash": "7d9f8b6c4"
+          },
+          "conditions": [
+            {"type": "Initialized",    "status": "True",  "reason": null,               "message": null},
+            {"type": "Ready",          "status": "False", "reason": "ContainersNotReady","message": "containers with unready status: [payment-api]"},
+            {"type": "ContainersReady","status": "False", "reason": "ContainersNotReady","message": "containers with unready status: [payment-api]"},
+            {"type": "PodScheduled",   "status": "True",  "reason": null,               "message": null}
+          ],
+          "restart_count": 6,
+          "containers": [
+            {
+              "name": "payment-api",
+              "image": "mycompany/payment-api:v1.4.2",
+              "ready": false,
+              "restart_count": 6,
+              "state": "waiting",
+              "state_reason": "CrashLoopBackOff",
+              "state_message": "back-off 5m0s restarting failed container=payment-api pod=payment-api-7d9f8b6c4-n7ptv_production"
+            }
+          ],
+          "logs": {
+            "payment-api": [
+              "2024-01-15T08:24:03Z INFO  payment-api v1.4.2 starting up",
+              "2024-01-15T08:24:03Z INFO  Loading configuration from environment",
+              "2024-01-15T08:24:03Z INFO  DATABASE_URL resolved: postgres://payments_user:***@postgres-primary.production.svc.cluster.local:5432/payments_db",
+              "2024-01-15T08:24:03Z INFO  Connecting to PostgreSQL at postgres-primary.production.svc.cluster.local:5432",
+              "2024-01-15T08:24:03Z INFO  Attempting database connection (attempt 1/3)...",
+              "2024-01-15T08:24:04Z ERROR Connection attempt 1 failed: FATAL: password authentication failed for user \"payments_user\"",
+              "2024-01-15T08:24:05Z INFO  Attempting database connection (attempt 2/3)...",
+              "2024-01-15T08:24:06Z ERROR Connection attempt 2 failed: FATAL: password authentication failed for user \"payments_user\"",
+              "2024-01-15T08:24:07Z INFO  Attempting database connection (attempt 3/3)...",
+              "2024-01-15T08:24:08Z ERROR Connection attempt 3 failed: FATAL: password authentication failed for user \"payments_user\"",
+              "2024-01-15T08:24:08Z FATAL Cannot establish database connection after 3 attempts. Exiting.",
+              "2024-01-15T08:24:08Z ERROR exit status 1"
+            ]
+          }
+        },
+        "payment-api-7d9f8b6c4-qjr8s": {
+          "name": "payment-api-7d9f8b6c4-qjr8s",
+          "namespace": "production",
+          "phase": "Running",
+          "node_name": "worker-node-3",
+          "labels": {
+            "app": "payment-api",
+            "pod-template-hash": "7d9f8b6c4"
+          },
+          "conditions": [
+            {"type": "Initialized",    "status": "True",  "reason": null,               "message": null},
+            {"type": "Ready",          "status": "False", "reason": "ContainersNotReady","message": "containers with unready status: [payment-api]"},
+            {"type": "ContainersReady","status": "False", "reason": "ContainersNotReady","message": "containers with unready status: [payment-api]"},
+            {"type": "PodScheduled",   "status": "True",  "reason": null,               "message": null}
+          ],
+          "restart_count": 8,
+          "containers": [
+            {
+              "name": "payment-api",
+              "image": "mycompany/payment-api:v1.4.2",
+              "ready": false,
+              "restart_count": 8,
+              "state": "waiting",
+              "state_reason": "CrashLoopBackOff",
+              "state_message": "back-off 5m0s restarting failed container=payment-api pod=payment-api-7d9f8b6c4-qjr8s_production"
+            }
+          ],
+          "logs": {
+            "payment-api": [
+              "2024-01-15T08:25:11Z INFO  payment-api v1.4.2 starting up",
+              "2024-01-15T08:25:11Z INFO  Loading configuration from environment",
+              "2024-01-15T08:25:11Z INFO  DATABASE_URL resolved: postgres://payments_user:***@postgres-primary.production.svc.cluster.local:5432/payments_db",
+              "2024-01-15T08:25:11Z INFO  Connecting to PostgreSQL at postgres-primary.production.svc.cluster.local:5432",
+              "2024-01-15T08:25:11Z INFO  Attempting database connection (attempt 1/3)...",
+              "2024-01-15T08:25:12Z ERROR Connection attempt 1 failed: FATAL: password authentication failed for user \"payments_user\"",
+              "2024-01-15T08:25:13Z INFO  Attempting database connection (attempt 2/3)...",
+              "2024-01-15T08:25:14Z ERROR Connection attempt 2 failed: FATAL: password authentication failed for user \"payments_user\"",
+              "2024-01-15T08:25:15Z INFO  Attempting database connection (attempt 3/3)...",
+              "2024-01-15T08:25:16Z ERROR Connection attempt 3 failed: FATAL: password authentication failed for user \"payments_user\"",
+              "2024-01-15T08:25:16Z FATAL Cannot establish database connection after 3 attempts. Exiting.",
+              "2024-01-15T08:25:16Z ERROR exit status 1"
+            ]
+          }
+        },
+        "postgres-primary-0": {
+          "name": "postgres-primary-0",
+          "namespace": "production",
+          "phase": "Running",
+          "node_name": "worker-node-2",
+          "labels": {
+            "app": "postgres",
+            "role": "primary"
+          },
+          "conditions": [
+            {"type": "Initialized",    "status": "True", "reason": null, "message": null},
+            {"type": "Ready",          "status": "True", "reason": null, "message": null},
+            {"type": "ContainersReady","status": "True", "reason": null, "message": null},
+            {"type": "PodScheduled",   "status": "True", "reason": null, "message": null}
+          ],
+          "restart_count": 0,
+          "containers": [
+            {
+              "name": "postgres",
+              "image": "postgres:15.2",
+              "ready": true,
+              "restart_count": 0,
+              "state": "running",
+              "state_reason": null,
+              "state_message": null
+            }
+          ],
+          "logs": {
+            "postgres": [
+              "2024-01-15T06:00:01Z LOG  database system was shut down at 2024-01-15 05:59:58 UTC",
+              "2024-01-15T06:00:01Z LOG  entering standby mode",
+              "2024-01-15T06:00:01Z LOG  database system is ready to accept read-only connections",
+              "2024-01-15T08:23:42Z LOG  connection received: host=10.244.1.15 port=49832 user=payments_user database=payments_db",
+              "2024-01-15T08:23:42Z FATAL password authentication failed for user \"payments_user\"",
+              "2024-01-15T08:23:42Z DETAIL Connection matched pg_hba.conf line 92: \"host payments_db payments_user 10.244.0.0/16 md5\"",
+              "2024-01-15T08:24:04Z LOG  connection received: host=10.244.2.18 port=52001 user=payments_user database=payments_db",
+              "2024-01-15T08:24:04Z FATAL password authentication failed for user \"payments_user\"",
+              "2024-01-15T08:25:12Z LOG  connection received: host=10.244.3.22 port=48773 user=payments_user database=payments_db",
+              "2024-01-15T08:25:12Z FATAL password authentication failed for user \"payments_user\""
+            ]
+          }
+        }
+      },
+      "deployments": {
+        "payment-api": {
+          "name": "payment-api",
+          "namespace": "production",
+          "replicas_desired": 3,
+          "replicas_ready": 0,
+          "replicas_available": 0,
+          "selector": {"app": "payment-api"},
+          "template_labels": {"app": "payment-api"},
+          "conditions": [
+            {"type": "Available",   "status": "False", "reason": "MinimumReplicasUnavailable", "message": "Deployment does not have minimum availability."},
+            {"type": "Progressing", "status": "True",  "reason": "ReplicaSetUpdated",          "message": "ReplicaSet \"payment-api-7d9f8b6c4\" is progressing."}
+          ],
+          "resource_limits": {
+            "cpu": "500m",
+            "memory": "512Mi"
+          },
+          "resource_requests": {
+            "cpu": "100m",
+            "memory": "128Mi"
+          }
+        },
+        "postgres-primary": {
+          "name": "postgres-primary",
+          "namespace": "production",
+          "replicas_desired": 1,
+          "replicas_ready": 1,
+          "replicas_available": 1,
+          "selector": {"app": "postgres", "role": "primary"},
+          "template_labels": {"app": "postgres", "role": "primary"},
+          "conditions": [
+            {"type": "Available",   "status": "True", "reason": "MinimumReplicasAvailable", "message": "Deployment has minimum availability."},
+            {"type": "Progressing", "status": "True", "reason": "NewReplicaSetAvailable",   "message": "ReplicaSet \"postgres-primary-6b74f9ddc8\" has successfully progressed."}
+          ],
+          "resource_limits": {
+            "cpu": "1000m",
+            "memory": "1Gi"
+          },
+          "resource_requests": {
+            "cpu": "250m",
+            "memory": "256Mi"
+          }
+        }
+      },
+      "services": {
+        "payment-api": {
+          "name": "payment-api",
+          "namespace": "production",
+          "type": "ClusterIP",
+          "cluster_ip": "10.96.45.112",
+          "selector": {"app": "payment-api"},
+          "ports": [
+            {"name": "http", "port": 80, "target_port": 8080, "protocol": "TCP"}
+          ],
+          "endpoints": [],
+          "endpoint_count": 0
+        },
+        "postgres-primary": {
+          "name": "postgres-primary",
+          "namespace": "production",
+          "type": "ClusterIP",
+          "cluster_ip": "10.96.45.201",
+          "selector": {"app": "postgres", "role": "primary"},
+          "ports": [
+            {"name": "postgres", "port": 5432, "target_port": 5432, "protocol": "TCP"}
+          ],
+          "endpoints": ["10.244.2.8:5432"],
+          "endpoint_count": 1
+        }
+      },
+      "configmaps": {
+        "payment-api-config": {
+          "name": "payment-api-config",
+          "namespace": "production",
+          "data": {
+            "DATABASE_HOST": "postgres-primary.production.svc.cluster.local",
+            "DATABASE_PORT": "5432",
+            "DATABASE_NAME": "payments_db",
+            "DATABASE_USER": "payments_user",
+            "DATABASE_PASSWORD": "changeme123",
+            "LOG_LEVEL": "info",
+            "PORT": "8080",
+            "METRICS_PORT": "9090"
+          },
+          "key_count": 8
+        }
+      },
+      "pvcs": {},
+      "ingresses": {
+        "payment-api": {
+          "name": "payment-api",
+          "namespace": "production",
+          "class_name": "nginx",
+          "rules": [
+            {
+              "host": "payments.koby-demo.internal",
+              "paths": [{"path": "/", "service_name": "payment-api", "service_port": 80}]
+            }
+          ],
+          "tls_enabled": false,
+          "tls_secrets": []
+        }
+      },
+      "resource_quotas": {
+        "production-quota": {
+          "name": "production-quota",
+          "namespace": "production",
+          "hard": {
+            "requests.cpu": "8",
+            "requests.memory": "16Gi",
+            "limits.cpu": "16",
+            "limits.memory": "32Gi",
+            "pods": "40"
+          },
+          "used": {
+            "requests.cpu": "850m",
+            "requests.memory": "640Mi",
+            "limits.cpu": "2500m",
+            "limits.memory": "2560Mi",
+            "pods": "4"
+          }
+        }
+      },
+      "events": [
+        {
+          "type": "Warning",
+          "reason": "BackOff",
+          "message": "Back-off restarting failed container payment-api in pod payment-api-7d9f8b6c4-xk2mp_production",
+          "involved_object": {"kind": "Pod", "name": "payment-api-7d9f8b6c4-xk2mp", "namespace": "production"},
+          "count": 7,
+          "last_time": "2024-01-15T08:53:41Z"
+        },
+        {
+          "type": "Warning",
+          "reason": "BackOff",
+          "message": "Back-off restarting failed container payment-api in pod payment-api-7d9f8b6c4-n7ptv_production",
+          "involved_object": {"kind": "Pod", "name": "payment-api-7d9f8b6c4-n7ptv", "namespace": "production"},
+          "count": 6,
+          "last_time": "2024-01-15T08:54:03Z"
+        },
+        {
+          "type": "Warning",
+          "reason": "BackOff",
+          "message": "Back-off restarting failed container payment-api in pod payment-api-7d9f8b6c4-qjr8s_production",
+          "involved_object": {"kind": "Pod", "name": "payment-api-7d9f8b6c4-qjr8s", "namespace": "production"},
+          "count": 8,
+          "last_time": "2024-01-15T08:55:16Z"
+        },
+        {
+          "type": "Warning",
+          "reason": "MinimumReplicasUnavailable",
+          "message": "Deployment does not have minimum availability.",
+          "involved_object": {"kind": "Deployment", "name": "payment-api", "namespace": "production"},
+          "count": 1,
+          "last_time": "2024-01-15T08:23:41Z"
+        }
+      ]
+    },
+    "default": {
+      "pods": {
+        "nginx-deployment-5d59d67564-v8r2w": {
+          "name": "nginx-deployment-5d59d67564-v8r2w",
+          "namespace": "default",
+          "phase": "Running",
+          "node_name": "worker-node-1",
+          "labels": {
+            "app": "nginx",
+            "pod-template-hash": "5d59d67564"
+          },
+          "conditions": [
+            {"type": "Initialized",    "status": "True", "reason": null, "message": null},
+            {"type": "Ready",          "status": "True", "reason": null, "message": null},
+            {"type": "ContainersReady","status": "True", "reason": null, "message": null},
+            {"type": "PodScheduled",   "status": "True", "reason": null, "message": null}
+          ],
+          "restart_count": 0,
+          "containers": [
+            {
+              "name": "nginx",
+              "image": "nginx:1.25",
+              "ready": true,
+              "restart_count": 0,
+              "state": "running",
+              "state_reason": null,
+              "state_message": null
+            }
+          ],
+          "logs": {
+            "nginx": [
+              "2024/01/15 06:00:02 [notice] 1#1: nginx/1.25.0",
+              "2024/01/15 06:00:02 [notice] 1#1: start worker processes",
+              "10.244.0.1 - - [15/Jan/2024:08:00:01 +0000] \"GET / HTTP/1.1\" 200 615 \"-\" \"kube-probe/1.28\""
+            ]
+          }
+        }
+      },
+      "deployments": {
+        "nginx-deployment": {
+          "name": "nginx-deployment",
+          "namespace": "default",
+          "replicas_desired": 1,
+          "replicas_ready": 1,
+          "replicas_available": 1,
+          "selector": {"app": "nginx"},
+          "template_labels": {"app": "nginx"},
+          "conditions": [
+            {"type": "Available",   "status": "True", "reason": "MinimumReplicasAvailable", "message": "Deployment has minimum availability."},
+            {"type": "Progressing", "status": "True", "reason": "NewReplicaSetAvailable",   "message": "ReplicaSet \"nginx-deployment-5d59d67564\" has successfully progressed."}
+          ],
+          "resource_limits": {"cpu": "200m", "memory": "128Mi"},
+          "resource_requests": {"cpu": "50m",  "memory": "64Mi"}
+        }
+      },
+      "services": {
+        "kubernetes": {
+          "name": "kubernetes",
+          "namespace": "default",
+          "type": "ClusterIP",
+          "cluster_ip": "10.96.0.1",
+          "selector": {},
+          "ports": [{"name": "https", "port": 443, "target_port": 6443, "protocol": "TCP"}],
+          "endpoints": ["192.168.1.100:6443"],
+          "endpoint_count": 1
+        }
+      },
+      "configmaps": {},
+      "pvcs": {},
+      "ingresses": {},
+      "resource_quotas": {},
+      "events": []
+    }
+  }
+}

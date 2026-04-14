@@ -1,0 +1,44 @@
+# Web framework
+fastapi
+uvicorn[standard]
+
+# LangChain / LangGraph
+langgraph
+langchain
+langchain-core
+langchain-community
+langchain-google-genai>=1.0.0,<2.0.0
+langchain-groq
+langchain-openai
+langchain-cerebras
+langchain-anthropic
+langchain-ollama
+langchain-pinecone
+langchain-text-splitters
+
+# Vector store
+pinecone-client
+
+# MCP
+mcp
+
+# Data validation
+pydantic
+pydantic-settings
+
+# Evals
+ragas
+
+# Embeddings (dev / offline fallback)
+sentence-transformers
+
+# Web search
+tavily-python
+
+# Utilities
+httpx
+python-dotenv
+
+# Development / testing
+pytest
+pytest-asyncio

@@ -1,0 +1,109 @@
+{
+  "_comment": [
+    "===========================================================",
+    "  KOBy RAG Baseline Eval — PLACEHOLDER (not yet run)",
+    "===========================================================",
+    "",
+    "All metric values are 0.0 because the Pinecone index has not",
+    "been populated yet.  This file will be REPLACED by the real",
+    "baseline once the operator follows the steps in",
+    "'operator_instructions' below.",
+    "",
+    "STATUS KEY:",
+    "  pending_ingestion — KB not yet ingested into Pinecone.",
+    "                      Run the ingestion script first.",
+    "  pending_eval      — KB ingested, eval not yet run.",
+    "  complete          — Real numbers present; file is final."
+  ],
+  "status": "pending_ingestion",
+  "faithfulness": 0.0,
+  "answer_relevancy": 0.0,
+  "context_precision": 0.0,
+  "context_recall": 0.0,
+  "run_date": "1970-01-01T00:00:00+00:00",
+  "model": "gemini-2.0-flash",
+  "embedding_model": "text-embedding-004",
+  "dataset_size": 75,
+  "thresholds": {
+    "context_precision": 0.75,
+    "context_recall": 0.70,
+    "faithfulness": 0.85,
+    "answer_relevancy": 0.80
+  },
+  "operator_instructions": {
+    "overview": "Replace this file by running the real eval pipeline after ingesting the knowledge base.",
+    "prerequisites": [
+      "A Pinecone Starter account with one index named 'koby' (768 dims, cosine similarity).",
+      "A Google AI Studio API key with access to gemini-2.0-flash and text-embedding-004.",
+      "A populated .env file at the project root (copy from .env.example and fill in values).",
+      "Docker Compose up (backend + frontend) OR a local Python env with requirements installed."
+    ],
+    "step_1_ingest": {
+      "description": "Populate the Pinecone index with the 25 knowledge-base documents.",
+      "command": "python -m scripts.ingest_knowledge_base",
+      "notes": [
+        "Run from the project root.",
+        "Uses PINECONE_API_KEY, PINECONE_INDEX, and GEMINI_API_KEY from .env.",
+        "Ingests all .md files under knowledge_base/ using text-embedding-004.",
+        "Idempotent — safe to re-run; existing vectors are overwritten by upsert.",
+        "Expect ~25-50 vectors (one per knowledge-base chunk) after completion.",
+        "Verify in the Pinecone console: the index should show > 0 vector count."
+      ]
+    },
+    "step_2_run_evals": {
+      "description": "Execute the ragas evaluation pipeline against all 75 QA pairs.",
+      "command": "python -m backend.evals.run_evals",
+      "flags": {
+        "--limit N": "Evaluate only the first N pairs (useful for a sanity check, e.g. --limit 5).",
+        "--top-k K": "Number of Pinecone chunks retrieved per question (default 5).",
+        "--no-save": "Print results without writing to disk (dry-run)."
+      },
+      "notes": [
+        "Run from the project root with .env loaded (or env vars exported).",
+        "Requires GEMINI_API_KEY (LLM judge + answer generation) and PINECONE_API_KEY.",
+        "Costs approx 75 Gemini requests for answer generation + 75*4 judge calls (300 total).",
+        "Total runtime on warm model: roughly 5-15 minutes for all 75 pairs.",
+        "Exit code 0 = all metrics above threshold; exit code 1 = one or more below.",
+        "On success, run_evals.py writes two files automatically:",
+        "  backend/evals/results/latest.json          (overwritten each run)",
+        "  backend/evals/results/<timestamp>.json      (permanent archive)"
+      ]
+    },
+    "step_3_commit_baseline": {
+      "description": "Replace this placeholder with the real baseline scores.",
+      "instructions": [
+        "After a successful run, open backend/evals/results/latest.json.",
+        "Copy the four metric floats into this file (baseline.json).",
+        "Set 'status' to 'complete'.",
+        "Set 'run_date' to the ISO 8601 timestamp from the run.",
+        "Delete the '_comment' and 'operator_instructions' keys from this file.",
+        "Commit the updated baseline.json.",
+        "Update the baseline table in README.md (step 17 scope)."
+      ],
+      "target_shape": {
+        "status": "complete",
+        "faithfulness": "<float from run>",
+        "answer_relevancy": "<float from run>",
+        "context_precision": "<float from run>",
+        "context_recall": "<float from run>",
+        "run_date": "<ISO 8601 timestamp>",
+        "model": "gemini-2.0-flash",
+        "embedding_model": "text-embedding-004",
+        "dataset_size": 75,
+        "thresholds": {
+          "context_precision": 0.75,
+          "context_recall": 0.70,
+          "faithfulness": 0.85,
+          "answer_relevancy": 0.80
+        }
+      }
+    },
+    "troubleshooting": {
+      "pinecone_not_found": "Ensure PINECONE_INDEX in .env matches the index name in your Pinecone console exactly.",
+      "gemini_rate_limit": "You may hit the 15 req/min free-tier limit. run_evals.py does not add delays; add --limit 10 for testing or wait between batches.",
+      "ragas_import_error": "Run: pip install ragas langchain-google-genai langchain-pinecone.",
+      "zero_contexts_retrieved": "The index is empty. Confirm ingestion completed (step 1) and the PINECONE_INDEX env var matches.",
+      "nan_scores": "ragas returns NaN when answer generation returns '[no context retrieved]'. Indicates an empty Pinecone index or wrong namespace."
+    }
+  }
+}

@@ -1,0 +1,51 @@
+# Volumes:
+#   cluster_simulation/  — static JSON scenario files, read-only
+#   knowledge_base/      — markdown knowledge base files, read-only
+#   todo_data            — named volume, writable, survives container restart
+
+version: "3.9"
+
+services:
+  backend:
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./cluster_simulation:/app/cluster_simulation:ro
+      - ./knowledge_base:/app/knowledge_base:ro
+      - todo_data:/tmp/todos
+    env_file:
+      - .env
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/scenarios"]
+      interval: 15s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      NEXT_PUBLIC_API_URL: http://backend:8000
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/"]
+      interval: 15s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
+
+volumes:
+  todo_data:

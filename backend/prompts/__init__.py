@@ -1,0 +1,73 @@
+"""LangChain prompt templates for all KOBy agents.
+
+Every module in this package exports one or more named ChatPromptTemplate
+constants.  No module in this package imports from any other project
+module — prompts/ is a dependency-free leaf.
+
+Exported constants by module:
+
+  cluster_inspector      CLUSTER_INSPECTOR_REACT_PROMPT
+  diagnosis_supervisor   DIAGNOSIS_SUPERVISOR_PLAN_PROMPT
+                         DIAGNOSIS_SUPERVISOR_PLAN_EXTRACT_PROMPT
+                         DIAGNOSIS_SUPERVISOR_SYNTHESIZE_PROMPT
+                         DIAGNOSIS_SUPERVISOR_SYNTHESIZE_EXTRACT_PROMPT
+  rag_agent              RAG_AGENT_PROMPT
+  web_search_agent       WEB_SEARCH_AGENT_PROMPT
+  patch_supervisor       PATCH_SUPERVISOR_PLAN_PROMPT
+                         PATCH_SUPERVISOR_PLAN_EXTRACT_PROMPT
+                         PATCH_SUPERVISOR_REVISE_PROMPT
+                         PATCH_SUPERVISOR_REVISE_EXTRACT_PROMPT
+                         PATCH_SUPERVISOR_EVALUATE_PROMPT
+                         PATCH_SUPERVISOR_EVALUATE_EXTRACT_PROMPT
+  patch_executor         PATCH_EXECUTOR_FAILURE_PROMPT
+  patch_validator        PATCH_VALIDATOR_PROMPT
+  orchestrator           ORCHESTRATOR_QUALITY_GATE_PROMPT
+                         ORCHESTRATOR_QUALITY_GATE_EXTRACT_PROMPT
+                         ORCHESTRATOR_SUMMARIZE_PROMPT
+"""
+
+from backend.prompts.cluster_inspector import CLUSTER_INSPECTOR_REACT_PROMPT
+from backend.prompts.diagnosis_supervisor import (
+    DIAGNOSIS_SUPERVISOR_PLAN_EXTRACT_PROMPT,
+    DIAGNOSIS_SUPERVISOR_PLAN_PROMPT,
+    DIAGNOSIS_SUPERVISOR_SYNTHESIZE_EXTRACT_PROMPT,
+    DIAGNOSIS_SUPERVISOR_SYNTHESIZE_PROMPT,
+)
+from backend.prompts.orchestrator import (
+    ORCHESTRATOR_QUALITY_GATE_EXTRACT_PROMPT,
+    ORCHESTRATOR_QUALITY_GATE_PROMPT,
+    ORCHESTRATOR_SUMMARIZE_PROMPT,
+)
+from backend.prompts.patch_executor import PATCH_EXECUTOR_FAILURE_PROMPT
+from backend.prompts.patch_supervisor import (
+    PATCH_SUPERVISOR_EVALUATE_EXTRACT_PROMPT,
+    PATCH_SUPERVISOR_EVALUATE_PROMPT,
+    PATCH_SUPERVISOR_PLAN_EXTRACT_PROMPT,
+    PATCH_SUPERVISOR_PLAN_PROMPT,
+    PATCH_SUPERVISOR_REVISE_EXTRACT_PROMPT,
+    PATCH_SUPERVISOR_REVISE_PROMPT,
+)
+from backend.prompts.patch_validator import PATCH_VALIDATOR_PROMPT
+from backend.prompts.rag_agent import RAG_AGENT_PROMPT
+from backend.prompts.web_search_agent import WEB_SEARCH_AGENT_PROMPT
+
+__all__ = [
+    "CLUSTER_INSPECTOR_REACT_PROMPT",
+    "DIAGNOSIS_SUPERVISOR_PLAN_PROMPT",
+    "DIAGNOSIS_SUPERVISOR_PLAN_EXTRACT_PROMPT",
+    "DIAGNOSIS_SUPERVISOR_SYNTHESIZE_PROMPT",
+    "DIAGNOSIS_SUPERVISOR_SYNTHESIZE_EXTRACT_PROMPT",
+    "RAG_AGENT_PROMPT",
+    "WEB_SEARCH_AGENT_PROMPT",
+    "PATCH_SUPERVISOR_PLAN_PROMPT",
+    "PATCH_SUPERVISOR_PLAN_EXTRACT_PROMPT",
+    "PATCH_SUPERVISOR_REVISE_PROMPT",
+    "PATCH_SUPERVISOR_REVISE_EXTRACT_PROMPT",
+    "PATCH_SUPERVISOR_EVALUATE_PROMPT",
+    "PATCH_SUPERVISOR_EVALUATE_EXTRACT_PROMPT",
+    "PATCH_EXECUTOR_FAILURE_PROMPT",
+    "PATCH_VALIDATOR_PROMPT",
+    "ORCHESTRATOR_QUALITY_GATE_PROMPT",
+    "ORCHESTRATOR_QUALITY_GATE_EXTRACT_PROMPT",
+    "ORCHESTRATOR_SUMMARIZE_PROMPT",
+]

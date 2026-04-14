@@ -1,0 +1,452 @@
+[
+  {
+    "question": "What are the observable symptoms of a CrashLoopBackOff in Kubernetes?",
+    "ground_truth": "A CrashLoopBackOff presents as a pod in the CrashLoopBackOff state with STATUS showing CrashLoopBackOff in kubectl get pods output. The pod's restart count increases continuously. The READY column shows 0/N containers ready. Events show Back-off restarting failed container. Container logs often show application errors or missing configuration before the crash.",
+    "kb_source": "crashloopbackoff",
+    "section": "symptoms"
+  },
+  {
+    "question": "What are the most common root causes of a pod entering CrashLoopBackOff?",
+    "ground_truth": "Common causes include: application errors causing non-zero exit codes, missing environment variables or secrets the app requires at startup, misconfigured liveness probes that kill healthy containers, insufficient memory limits causing OOM kills, wrong container command or entrypoint, and missing ConfigMap or Secret mounts the application depends on.",
+    "kb_source": "crashloopbackoff",
+    "section": "causes"
+  },
+  {
+    "question": "How do you resolve a CrashLoopBackOff caused by a missing environment variable?",
+    "ground_truth": "To resolve a CrashLoopBackOff from a missing environment variable: first inspect pod logs with kubectl logs <pod> --previous to identify which variable is missing. Then check the pod spec's env and envFrom sections. Add the missing variable directly or reference a Secret/ConfigMap. If the variable should come from a Secret, create the Secret first and add an envFrom or env valueFrom reference. Finally restart the pod by deleting it or rolling out the deployment.",
+    "kb_source": "crashloopbackoff",
+    "section": "resolution"
+  },
+  {
+    "question": "What symptoms indicate an ImagePullBackOff error in a Kubernetes cluster?",
+    "ground_truth": "ImagePullBackOff presents as a pod stuck in ImagePullBackOff or ErrImagePull state. kubectl get pods shows 0/N containers ready. kubectl describe pod shows Events with Failed to pull image and Back-off pulling image messages. The pod never reaches Running state. The reason field in events typically shows ImagePullBackOff.",
+    "kb_source": "imagepullbackoff",
+    "section": "symptoms"
+  },
+  {
+    "question": "What are the root causes of an ImagePullBackOff error?",
+    "ground_truth": "Causes of ImagePullBackOff include: the image tag does not exist in the registry, the registry requires authentication and no imagePullSecret is configured, the registry URL is incorrect or a private registry is used without specifying it fully, network policies blocking access to the registry, and the node cannot reach the external registry due to firewall rules or proxy misconfiguration.",
+    "kb_source": "imagepullbackoff",
+    "section": "causes"
+  },
+  {
+    "question": "How do you fix an ImagePullBackOff caused by missing registry credentials?",
+    "ground_truth": "To fix ImagePullBackOff from missing credentials: create a docker-registry Secret with kubectl create secret docker-registry <name> --docker-server=<registry> --docker-username=<user> --docker-password=<password>. Then reference the secret in the pod spec under imagePullSecrets. Alternatively, patch the default service account in the namespace to include the imagePullSecrets. Redeploy the pod after making the change.",
+    "kb_source": "imagepullbackoff",
+    "section": "resolution"
+  },
+  {
+    "question": "What are the symptoms of an OOMKilled event in Kubernetes?",
+    "ground_truth": "OOMKilled symptoms include: pod restart count incrementing with reason OOMKilled visible in kubectl describe pod under Last State. The exit code is 137. The pod may appear Running briefly before being killed. Container memory usage metrics approach the configured limit before the kill. Events may show the container was OOM killed.",
+    "kb_source": "oomkilled",
+    "section": "symptoms"
+  },
+  {
+    "question": "What causes OOMKilled in a Kubernetes pod?",
+    "ground_truth": "OOMKilled occurs when a container's memory usage exceeds the resources.limits.memory value set in its spec. Common causes include: memory limit set too low for the actual workload, a memory leak in the application, sudden traffic spike causing higher memory consumption, and JVM or runtime not respecting container memory limits requiring specific flags.",
+    "kb_source": "oomkilled",
+    "section": "causes"
+  },
+  {
+    "question": "How do you resolve an OOMKilled issue in Kubernetes?",
+    "ground_truth": "To resolve OOMKilled: first examine memory usage metrics to understand peak consumption. Increase resources.limits.memory in the pod spec to give the container adequate headroom. Set resources.requests.memory to match actual usage for proper scheduling. For JVMs, set -XX:MaxRAMPercentage or -Xmx to respect container limits. Investigate and fix any application memory leaks as a longer-term solution.",
+    "kb_source": "oomkilled",
+    "section": "resolution"
+  },
+  {
+    "question": "What does a pod in Pending state due to insufficient resources look like?",
+    "ground_truth": "A pod stuck Pending due to insufficient resources shows STATUS: Pending in kubectl get pods indefinitely. kubectl describe pod shows Events with FailedScheduling and messages like 0/3 nodes are available: 3 Insufficient cpu or Insufficient memory. The pod has never been scheduled to any node. No containers have started.",
+    "kb_source": "pending_insufficient_resources",
+    "section": "symptoms"
+  },
+  {
+    "question": "Why would a pod remain Pending due to insufficient cluster resources?",
+    "ground_truth": "A pod remains Pending when the scheduler cannot find a node that satisfies its resource requests. Causes include: all nodes have insufficient available CPU or memory, resource requests are set higher than any single node's capacity, a ResourceQuota in the namespace limits total allocatable resources, or no node exists with the required resources after existing pod allocations.",
+    "kb_source": "pending_insufficient_resources",
+    "section": "causes"
+  },
+  {
+    "question": "How do you fix a pod stuck Pending due to insufficient resources?",
+    "ground_truth": "Fix a Pending pod from insufficient resources by: checking node allocatable resources with kubectl describe nodes. Either reduce the pod's resource requests to fit available capacity, scale the cluster by adding more nodes, or evict lower-priority pods to free resources. If a ResourceQuota is blocking, increase the quota or reduce requests. Use kubectl top nodes to confirm current node usage.",
+    "kb_source": "pending_insufficient_resources",
+    "section": "resolution"
+  },
+  {
+    "question": "How does a pod Pending due to node selector or taint issues present?",
+    "ground_truth": "A pod Pending due to node selector or taint mismatch shows: STATUS: Pending with FailedScheduling events saying node(s) didn't match Pod's node affinity/selector or node(s) had taint that the pod didn't tolerate. No node is selected for scheduling. The pod has nodeSelector, nodeAffinity, or no matching toleration for existing taints.",
+    "kb_source": "pending_node_selector_taints",
+    "section": "symptoms"
+  },
+  {
+    "question": "What are the causes of a pod being Pending due to node selector or taint mismatches?",
+    "ground_truth": "Causes include: nodeSelector labels that don't match any node's labels, nodeAffinity rules that exclude all available nodes, node taints without corresponding pod tolerations, a dedicated node pool with NoSchedule taints where the pod lacks a toleration, and nodes labeled for a specific workload type that this pod doesn't qualify for.",
+    "kb_source": "pending_node_selector_taints",
+    "section": "causes"
+  },
+  {
+    "question": "How do you fix a pod Pending due to node selector or taint issues?",
+    "ground_truth": "Fix by: verifying node labels with kubectl get nodes --show-labels and comparing to the pod's nodeSelector. Either add the required label to a node with kubectl label node <node> <key>=<value>, remove the nodeSelector if unnecessary, or add a toleration to the pod for the relevant taint. If using nodeAffinity, relax or correct the affinity rules to match available nodes.",
+    "kb_source": "pending_node_selector_taints",
+    "section": "resolution"
+  },
+  {
+    "question": "What symptoms indicate a PVC binding failure in Kubernetes?",
+    "ground_truth": "PVC binding failure presents as: PVC in Pending state indefinitely visible with kubectl get pvc. The pod depending on the PVC also stays Pending with FailedScheduling events mentioning the PVC. kubectl describe pvc shows no VOLUME assigned and events like no persistent volumes available for this claim or ProvisioningFailed for dynamic provisioning.",
+    "kb_source": "pvc_binding_failure",
+    "section": "symptoms"
+  },
+  {
+    "question": "What causes a PVC to fail to bind in Kubernetes?",
+    "ground_truth": "PVC binding failures are caused by: no available PV matching the PVC's storage class, access mode, or capacity requirements; the StorageClass does not exist; a dynamic provisioner is misconfigured or absent; the PVC requests more storage than available PVs; or the namespace/node combination lacks storage provisioner support.",
+    "kb_source": "pvc_binding_failure",
+    "section": "causes"
+  },
+  {
+    "question": "How do you resolve a PVC that is stuck in Pending state?",
+    "ground_truth": "Resolve a stuck PVC by: checking existing PVs with kubectl get pv and comparing capacity, access modes, and storage class. For static provisioning, create a matching PV or adjust the PVC spec. For dynamic provisioning, verify the StorageClass exists and the provisioner pod is healthy. Ensure the storageClassName in the PVC matches an existing StorageClass. Check the provisioner's logs for specific errors.",
+    "kb_source": "pvc_binding_failure",
+    "section": "resolution"
+  },
+  {
+    "question": "What are the symptoms of a PV reclaim issue in Kubernetes?",
+    "ground_truth": "PV reclaim issues present as: a PV remaining in Released state after its PVC is deleted, the PV not returning to Available for rebinding, StorageObjectInUseProtection finalizer preventing PVC deletion, or a new PVC unable to bind to the old PV because its claimRef is still set to the deleted PVC.",
+    "kb_source": "pv_reclaim",
+    "section": "symptoms"
+  },
+  {
+    "question": "What causes PV reclaim problems in Kubernetes?",
+    "ground_truth": "PV reclaim problems occur because: the PV's reclaimPolicy is Retain meaning it requires manual reclaim after PVC deletion, a finalizer on the PVC or PV blocks the deletion cycle, the PV's claimRef is not cleared after PVC deletion (Retain policy), or a dynamic provisioner fails to delete the underlying storage when the Delete policy should trigger.",
+    "kb_source": "pv_reclaim",
+    "section": "causes"
+  },
+  {
+    "question": "How do you reclaim a Released PV so it can be reused?",
+    "ground_truth": "To reclaim a Released PV: if using Retain policy, manually delete the old PV, create a new PV pointing to the same backing storage, and create a new PVC to bind it. Alternatively, edit the PV to remove the claimRef field with kubectl edit pv <name> which returns it to Available state for any matching PVC to bind. Update the reclaimPolicy to Delete if automatic cleanup is desired going forward.",
+    "kb_source": "pv_reclaim",
+    "section": "resolution"
+  },
+  {
+    "question": "What symptoms indicate a NetworkPolicy is blocking traffic in Kubernetes?",
+    "ground_truth": "NetworkPolicy blocking symptoms include: connection timeouts or refused connections between pods that previously communicated, services returning no route to host, curl or wget from within a pod failing to reach another pod's port, Readiness probe failures due to blocked health check ports, and no error messages in application logs (the connection is silently dropped at network level).",
+    "kb_source": "networkpolicy_blocking",
+    "section": "symptoms"
+  },
+  {
+    "question": "What causes NetworkPolicy to block legitimate traffic?",
+    "ground_truth": "NetworkPolicy blocks traffic when: a NetworkPolicy selects the target pod but has no ingress rule allowing the source, an egress NetworkPolicy on the source pod has no rule allowing the destination, namespace isolation is enforced and the source and target pods are in different namespaces without explicit cross-namespace rules, or a deny-all default policy was applied without corresponding allow rules for required traffic.",
+    "kb_source": "networkpolicy_blocking",
+    "section": "causes"
+  },
+  {
+    "question": "How do you fix NetworkPolicy blocking legitimate pod-to-pod traffic?",
+    "ground_truth": "Fix by: identifying which NetworkPolicy is blocking with kubectl get networkpolicy -A and kubectl describe networkpolicy <name>. Add an ingress rule to the target pod's policy allowing traffic from the source pod's labels. If cross-namespace traffic is needed, include a namespaceSelector in the ingress rule. Use kubectl exec with curl to test connectivity after applying the updated policy.",
+    "kb_source": "networkpolicy_blocking",
+    "section": "resolution"
+  },
+  {
+    "question": "What are the symptoms of a Kubernetes Service not routing traffic to pods?",
+    "ground_truth": "Service routing failures present as: the Service ClusterIP or LoadBalancer IP is reachable but requests return connection refused or timeout, kubectl get endpoints for the service shows no endpoints or an empty Endpoints object, pods are Running but the service selector matches zero pods, and load balancer health checks fail.",
+    "kb_source": "service_not_routing",
+    "section": "symptoms"
+  },
+  {
+    "question": "What causes a Kubernetes Service to not route traffic to its pods?",
+    "ground_truth": "Service routing failures are caused by: the service's selector labels not matching any pod's labels (label mismatch), pods not passing readiness probes causing them to be removed from endpoints, the targetPort not matching the container port the application listens on, the service and pods being in different namespaces without the service pointing to ExternalName, and pods in Terminating state being removed from endpoints.",
+    "kb_source": "service_not_routing",
+    "section": "causes"
+  },
+  {
+    "question": "How do you debug and fix a Kubernetes Service with no endpoints?",
+    "ground_truth": "Debug by running kubectl get endpoints <service> to confirm zero endpoints. Then run kubectl get pods --show-labels and compare to the service's selector with kubectl describe service <name>. Fix the label mismatch by correcting the service selector or pod labels. If pods exist but are not ready, check readiness probe configuration. Verify the containerPort in the pod spec matches the service's targetPort.",
+    "kb_source": "service_not_routing",
+    "section": "resolution"
+  },
+  {
+    "question": "What are the symptoms of a DNS or CoreDNS failure in Kubernetes?",
+    "ground_truth": "DNS/CoreDNS failures present as: nslookup or dig for a Kubernetes service name failing inside pods, pods unable to resolve cluster-internal service names, kubectl exec showing SERVFAIL or NXDOMAIN responses, CoreDNS pods in CrashLoopBackOff or Pending state, and applications failing to connect to services by DNS name while ClusterIP direct connections work.",
+    "kb_source": "dns_coredns_failure",
+    "section": "symptoms"
+  },
+  {
+    "question": "What are the common causes of DNS failures in Kubernetes?",
+    "ground_truth": "DNS failures are caused by: CoreDNS pods being down or in a crash loop, the kube-dns Service not pointing to healthy CoreDNS endpoints, ConfigMap coredns having a configuration error, NetworkPolicy blocking pod-to-CoreDNS traffic on UDP/TCP port 53, resource exhaustion on CoreDNS pods, and node-level /etc/resolv.conf misconfiguration preventing pods from reaching the cluster DNS.",
+    "kb_source": "dns_coredns_failure",
+    "section": "causes"
+  },
+  {
+    "question": "How do you resolve CoreDNS failures in a Kubernetes cluster?",
+    "ground_truth": "Resolve CoreDNS failures by: checking CoreDNS pod status with kubectl get pods -n kube-system -l k8s-app=kube-dns. If pods are crashing, check logs with kubectl logs -n kube-system. Inspect the coredns ConfigMap for syntax errors. Ensure the kube-dns Service has healthy endpoints. Restart CoreDNS pods if they are stuck. Verify NetworkPolicies allow DNS traffic on port 53. Scale up CoreDNS replicas if under load.",
+    "kb_source": "dns_coredns_failure",
+    "section": "resolution"
+  },
+  {
+    "question": "What are the visible symptoms when a Kubernetes node enters NotReady state?",
+    "ground_truth": "Node NotReady symptoms include: kubectl get nodes showing STATUS: NotReady for one or more nodes, pods on the affected node showing Terminating or Unknown state, new pods not being scheduled to the node, events showing NodeNotReady condition, and workloads being evicted from the node after the node-failure-timeout is exceeded.",
+    "kb_source": "node_notready",
+    "section": "symptoms"
+  },
+  {
+    "question": "What causes a Kubernetes node to enter NotReady state?",
+    "ground_truth": "Node NotReady causes include: the kubelet process on the node has stopped or crashed, the node has run out of disk space triggering DiskPressure condition, the node has memory pressure triggering MemoryPressure condition, network connectivity between the node and the control plane is lost, the container runtime (containerd or Docker) has stopped, and hardware failures causing the node to become unresponsive.",
+    "kb_source": "node_notready",
+    "section": "causes"
+  },
+  {
+    "question": "How do you recover a Kubernetes node stuck in NotReady state?",
+    "ground_truth": "Recover a NotReady node by: SSH into the node and check kubelet status with systemctl status kubelet. If kubelet is stopped, restart it with systemctl restart kubelet. Check disk space with df -h and clear space if DiskPressure. Check memory with free -h and address MemoryPressure. Verify the container runtime is running. If the node is irrecoverable, cordon and drain it with kubectl cordon and kubectl drain before deleting it from the cluster.",
+    "kb_source": "node_notready",
+    "section": "resolution"
+  },
+  {
+    "question": "What symptoms indicate an RBAC denial in Kubernetes?",
+    "ground_truth": "RBAC denial symptoms include: pods showing Error or CrashLoopBackOff due to Forbidden API calls, error messages containing User cannot get resource or Forbidden in pod logs, kubectl commands returning Error from server (Forbidden) messages, controllers failing to list or watch resources they need, and admission webhook calls being denied.",
+    "kb_source": "rbac_denied",
+    "section": "symptoms"
+  },
+  {
+    "question": "What are the causes of RBAC denied errors in Kubernetes?",
+    "ground_truth": "RBAC denial causes include: the pod's ServiceAccount has no Role or ClusterRole bound to it, a RoleBinding exists but references a Role with missing verbs, the Role covers a different namespace than the resource being accessed, a ClusterRole is needed but only a Role is bound, and the ServiceAccount name in the pod spec does not match the ServiceAccount referenced in the RoleBinding.",
+    "kb_source": "rbac_denied",
+    "section": "causes"
+  },
+  {
+    "question": "How do you fix an RBAC Forbidden error for a Kubernetes pod?",
+    "ground_truth": "Fix RBAC errors by: identifying the ServiceAccount used by the pod. Use kubectl auth can-i <verb> <resource> --as=system:serviceaccount:<namespace>:<sa-name> to test permissions. Create a Role with the required permissions and bind it to the ServiceAccount with a RoleBinding. For cluster-wide resources, use ClusterRole and ClusterRoleBinding instead. Restart the pod after granting permissions.",
+    "kb_source": "rbac_denied",
+    "section": "resolution"
+  },
+  {
+    "question": "What are the symptoms of a TLS certificate expiry issue in Kubernetes?",
+    "ground_truth": "TLS certificate expiry symptoms include: x509: certificate has expired or is not yet valid errors in pod logs and kubectl output, HTTPS connections to services being rejected, Ingress returning 502 or SSL handshake failure, control plane components (apiserver, etcd, kubelet) logging TLS errors, and kubeconfig-based kubectl commands failing with certificate verification errors.",
+    "kb_source": "tls_certificate_expiry",
+    "section": "symptoms"
+  },
+  {
+    "question": "What causes TLS certificate expiry in a Kubernetes cluster?",
+    "ground_truth": "TLS certificate expiry is caused by: cluster certificates (API server, etcd, kubelet) reaching their 1-year default expiry on self-managed clusters, Ingress TLS Secrets containing expired certificates, cert-manager CertificateRequest failures preventing automatic renewal, cert-manager not having ACME/Let's Encrypt DNS challenge credentials configured, and manual certificate rotation not being performed.",
+    "kb_source": "tls_certificate_expiry",
+    "section": "causes"
+  },
+  {
+    "question": "How do you renew expired TLS certificates in Kubernetes?",
+    "ground_truth": "Renew TLS certificates by: for cert-manager managed certificates, delete the Secret to force renewal or use kubectl annotate certificate <name> cert-manager.io/issuer-kind=<kind> to trigger re-issuance. For cluster certificates on kubeadm clusters, use kubeadm certs renew all. For manual certificates in Secrets, replace the tls.crt and tls.key data with new certificate PEM. Restart affected components (ingress controller, kube-apiserver) after renewal.",
+    "kb_source": "tls_certificate_expiry",
+    "section": "resolution"
+  },
+  {
+    "question": "What symptoms indicate etcd disk pressure in a Kubernetes cluster?",
+    "ground_truth": "etcd disk pressure symptoms include: API server requests being slow or timing out, etcd pod logs showing took too long to execute messages, etcd reporting mvcc: database space exceeded errors, cluster operations becoming sluggish or failing, kubectl commands hanging or returning timeout errors, and etcd metrics showing high backend commit duration.",
+    "kb_source": "etcd_disk_pressure",
+    "section": "symptoms"
+  },
+  {
+    "question": "What causes etcd disk pressure in Kubernetes?",
+    "ground_truth": "etcd disk pressure is caused by: the etcd data directory running out of disk space, etcd database size exceeding the default quota (2GiB by default), large numbers of Kubernetes resources (ConfigMaps, Secrets, Events) filling the etcd database, accumulated revisions not being compacted, and slow disk I/O causing WAL write timeouts.",
+    "kb_source": "etcd_disk_pressure",
+    "section": "causes"
+  },
+  {
+    "question": "How do you resolve etcd disk pressure in a Kubernetes cluster?",
+    "ground_truth": "Resolve etcd disk pressure by: compacting old revisions with etcdctl compact <revision> to reclaim space, then defragmenting with etcdctl defrag to shrink the database file. Increase the etcd quota-backend-bytes if the default 2GiB limit is too low. Delete unnecessary Kubernetes resources (old Events, ConfigMaps, Secrets). Add more disk space to the etcd node. Set up automatic compaction via --auto-compaction-retention etcd flag.",
+    "kb_source": "etcd_disk_pressure",
+    "section": "resolution"
+  },
+  {
+    "question": "What symptoms indicate an HPA is not scaling in Kubernetes?",
+    "ground_truth": "HPA not scaling symptoms include: pod count remaining unchanged despite high CPU or memory utilization, kubectl get hpa showing TARGETS as <unknown>/threshold, the HPA status showing unable to fetch metrics from resource metrics API, events showing FailedGetResourceMetric or FailedComputeMetricsReplica, and workload performance degrading without additional replicas being created.",
+    "kb_source": "hpa_not_scaling",
+    "section": "symptoms"
+  },
+  {
+    "question": "What causes HPA to fail to scale pods in Kubernetes?",
+    "ground_truth": "HPA scaling failures are caused by: metrics-server not installed or not running, metrics-server not having correct RBAC permissions, the HPA targetCPUUtilizationPercentage referencing a resource with no resource requests set, the HPA min and max replicas both being equal, PodDisruptionBudget preventing scale-down, and the HPA controller being unable to read metrics due to API aggregation issues.",
+    "kb_source": "hpa_not_scaling",
+    "section": "causes"
+  },
+  {
+    "question": "How do you fix an HPA that shows unknown metrics and is not scaling?",
+    "ground_truth": "Fix HPA not scaling by: verifying metrics-server is running with kubectl get pods -n kube-system. Check the HPA description with kubectl describe hpa <name>. If targets show unknown, ensure resource requests are set on the pods (metrics-server reports utilization as percentage of requests). Verify metrics-server has correct permissions. Test metrics availability with kubectl top pods. If metrics-server is missing, install it via the official manifests.",
+    "kb_source": "hpa_not_scaling",
+    "section": "resolution"
+  },
+  {
+    "question": "What are the symptoms of an Ingress misconfiguration in Kubernetes?",
+    "ground_truth": "Ingress misconfiguration symptoms include: HTTP 404 or 503 responses from the ingress address, the ingress controller pod logging warnings about missing backend services, TLS termination failing with certificate errors, path-based routing sending requests to wrong services, missing annotations causing the ingress controller to ignore the resource, and no ADDRESS assigned to the Ingress object.",
+    "kb_source": "ingress_misconfiguration",
+    "section": "symptoms"
+  },
+  {
+    "question": "What causes Ingress resources to be misconfigured in Kubernetes?",
+    "ground_truth": "Ingress misconfiguration causes include: the ingressClassName not matching any installed IngressClass, backend service name or port not existing, TLS Secret not present in the same namespace as the Ingress, incorrect path type (Prefix vs Exact) causing route mismatches, missing required annotations for the specific ingress controller, and the ingress controller not being deployed in the cluster.",
+    "kb_source": "ingress_misconfiguration",
+    "section": "causes"
+  },
+  {
+    "question": "How do you fix a misconfigured Ingress resource in Kubernetes?",
+    "ground_truth": "Fix Ingress misconfiguration by: running kubectl describe ingress <name> and checking for warning events. Verify the ingressClassName matches an existing IngressClass with kubectl get ingressclass. Confirm backend Service and port exist with kubectl get svc. For TLS, verify the Secret exists in the same namespace. Check the ingress controller pod logs for rejection reasons. Correct the spec and reapply the Ingress manifest.",
+    "kb_source": "ingress_misconfiguration",
+    "section": "resolution"
+  },
+  {
+    "question": "What are the symptoms of a ConfigMap or Secret mount failure in Kubernetes?",
+    "ground_truth": "ConfigMap or Secret mount failure symptoms include: pods stuck in ContainerCreating state, kubectl describe pod showing FailedMount events like MountVolume.SetUp failed: configmap <name> not found, the pod never starts, and kubectl get pod showing 0/N containers ready. If a missing key is referenced via env valueFrom, the pod shows CreateContainerConfigError.",
+    "kb_source": "configmap_secret_mount_failure",
+    "section": "symptoms"
+  },
+  {
+    "question": "What causes ConfigMap or Secret mount failures in Kubernetes pods?",
+    "ground_truth": "Mount failures are caused by: the referenced ConfigMap or Secret does not exist in the same namespace as the pod, a specific key referenced in a keyToPath or valueFrom does not exist in the ConfigMap or Secret, the ServiceAccount lacks permissions to read the Secret, an optional: false volume mount references a non-existent ConfigMap, and the Secret is of wrong type for the intended use.",
+    "kb_source": "configmap_secret_mount_failure",
+    "section": "causes"
+  },
+  {
+    "question": "How do you resolve a pod stuck in ContainerCreating due to a missing ConfigMap?",
+    "ground_truth": "Resolve by: running kubectl describe pod <name> to identify which ConfigMap or Secret is missing. Create the missing resource with kubectl create configmap <name> or kubectl create secret. If specific keys are missing, add them to the existing resource. If using optional volumes, set optional: true in the volume spec to allow the pod to start without the resource. Redeploy the pod after creating the dependency.",
+    "kb_source": "configmap_secret_mount_failure",
+    "section": "resolution"
+  },
+  {
+    "question": "What are the symptoms of a liveness probe loop in Kubernetes?",
+    "ground_truth": "Liveness probe loop symptoms include: pods cycling through Running and being killed repeatedly, restart count increasing continuously, CrashLoopBackOff state being reached, kubectl describe pod showing Liveness probe failed events with the specific failure reason (e.g. HTTP probe failed with status: 500), the container being killed by Kubernetes even when the application appears to be running.",
+    "kb_source": "liveness_probe_loop",
+    "section": "symptoms"
+  },
+  {
+    "question": "What causes a liveness probe to continuously fail and restart a container?",
+    "ground_truth": "Liveness probe loop causes include: the probe path or port is incorrect and never returns success, the initialDelaySeconds is too short and the probe fires before the app is ready, the timeoutSeconds is too low causing the probe to time out under normal load, the application legitimately crashes the liveness endpoint due to a bug, and the failure threshold is set to 1 causing immediate restarts on any transient error.",
+    "kb_source": "liveness_probe_loop",
+    "section": "causes"
+  },
+  {
+    "question": "How do you fix a misconfigured liveness probe causing continuous pod restarts?",
+    "ground_truth": "Fix liveness probe issues by: first confirming the probe path and port are correct by manually running curl against the container. Increase initialDelaySeconds to allow the app adequate startup time. Increase timeoutSeconds and failureThreshold to tolerate transient failures. Consider replacing HTTP probes with exec probes for more reliable health checking. If the app legitimately fails health checks, fix the underlying application issue.",
+    "kb_source": "liveness_probe_loop",
+    "section": "resolution"
+  },
+  {
+    "question": "What symptoms indicate a ResourceQuota has been exceeded in a Kubernetes namespace?",
+    "ground_truth": "ResourceQuota exceeded symptoms include: kubectl create or kubectl apply failing with Error from server (Forbidden): exceeded quota, pod creation failing with FailedCreate events showing exceeded quota in the ReplicaSet, Deployments unable to scale up, and kubectl describe resourcequota showing used values equal to or exceeding hard limits.",
+    "kb_source": "resourcequota_exceeded",
+    "section": "symptoms"
+  },
+  {
+    "question": "What causes ResourceQuota to be exceeded in Kubernetes?",
+    "ground_truth": "ResourceQuota is exceeded when: the total resource requests or limits of all pods in the namespace reach the quota hard limit, too many objects (pods, services, secrets) are created reaching count-based quotas, a deployment scale-up would push resource usage over the limit, and resource requests are set higher than necessary consuming quota faster than expected.",
+    "kb_source": "resourcequota_exceeded",
+    "section": "causes"
+  },
+  {
+    "question": "How do you resolve a ResourceQuota exceeded error in Kubernetes?",
+    "ground_truth": "Resolve ResourceQuota exceeded by: checking current usage with kubectl describe resourcequota -n <namespace>. Either increase the quota limits with kubectl edit resourcequota <name>, delete unused resources to free quota, or reduce resource requests on existing pods. If the quota is a hard business constraint, refactor the workload to use fewer resources. Ensure LimitRange is configured so pods without explicit requests don't use excessive quota.",
+    "kb_source": "resourcequota_exceeded",
+    "section": "resolution"
+  },
+  {
+    "question": "What symptoms indicate a namespace is stuck in Terminating state in Kubernetes?",
+    "ground_truth": "Namespace stuck Terminating presents as: kubectl get namespace showing the namespace in Terminating state indefinitely, kubectl delete namespace completing but the namespace not disappearing, resources within the namespace failing to delete, and a finalizer remaining in the namespace's metadata.finalizers field that cannot be removed automatically.",
+    "kb_source": "namespace_stuck_terminating",
+    "section": "symptoms"
+  },
+  {
+    "question": "What causes a Kubernetes namespace to become stuck in Terminating state?",
+    "ground_truth": "Namespaces become stuck Terminating when: a finalizer registered by a custom controller or CRD is never cleared because the controller is no longer running, custom resources (CRs) with finalizers remain in the namespace and their controller has been deleted, an API service registration is unavailable preventing the aggregated API resources from being deleted, and orphaned resources have finalizers that block deletion.",
+    "kb_source": "namespace_stuck_terminating",
+    "section": "causes"
+  },
+  {
+    "question": "How do you force-delete a Kubernetes namespace stuck in Terminating?",
+    "ground_truth": "Force-delete a stuck namespace by: first trying to delete all resources within it. Then use kubectl get namespace <name> -o json to examine the spec.finalizers. Patch the namespace to remove finalizers: kubectl patch namespace <name> -p '{\"spec\":{\"finalizers\":[]}}' --type=merge. If needed, use the Kubernetes API directly: kubectl proxy and then send a PUT request to /api/v1/namespaces/<name>/finalize with an empty finalizers array. Ensure the associated controller or webhook is also cleaned up.",
+    "kb_source": "namespace_stuck_terminating",
+    "section": "resolution"
+  },
+  {
+    "question": "What are the symptoms of a DaemonSet not being scheduled on all nodes?",
+    "ground_truth": "DaemonSet not scheduled symptoms include: kubectl get daemonset showing DESIRED greater than CURRENT, specific nodes not having the DaemonSet pod running, kubectl describe node showing no DaemonSet pod in the non-system pods list, and nodes that should host the pod showing it as absent in kubectl get pods -o wide output.",
+    "kb_source": "daemonset_not_scheduled",
+    "section": "symptoms"
+  },
+  {
+    "question": "What causes a DaemonSet to not schedule pods on some or all nodes?",
+    "ground_truth": "DaemonSet scheduling failures are caused by: nodes having taints without corresponding tolerations in the DaemonSet spec, nodeSelector or nodeAffinity in the DaemonSet that excludes certain nodes, nodes in SchedulingDisabled (cordoned) state, resource constraints preventing DaemonSet pod scheduling, and the DaemonSet having a requiredDuringSchedulingIgnoredDuringExecution affinity rule that excludes nodes.",
+    "kb_source": "daemonset_not_scheduled",
+    "section": "causes"
+  },
+  {
+    "question": "How do you fix a DaemonSet not running on all intended nodes?",
+    "ground_truth": "Fix DaemonSet scheduling by: checking why nodes are excluded using kubectl describe node <name> and looking at taints. Add tolerations to the DaemonSet spec for node taints using kubectl edit daemonset <name>. Remove unnecessary nodeSelector or nodeAffinity constraints. Uncordon nodes that were cordoned if they should host the DaemonSet. For system DaemonSets, add tolerations for node.kubernetes.io/unschedulable.",
+    "kb_source": "daemonset_not_scheduled",
+    "section": "resolution"
+  },
+  {
+    "question": "What symptoms indicate a StatefulSet is stalling in Kubernetes?",
+    "ground_truth": "StatefulSet stalling symptoms include: kubectl get statefulset showing READY count less than REPLICAS indefinitely, one pod stuck in Pending or ContainerCreating, subsequent pods in the ordered sequence not starting because StatefulSets deploy serially, the stalled pod's PVC not binding, and events showing the StatefulSet is waiting for a pod to be Ready before proceeding.",
+    "kb_source": "statefulset_stalling",
+    "section": "symptoms"
+  },
+  {
+    "question": "What causes a StatefulSet to stall and stop rolling out new pods?",
+    "ground_truth": "StatefulSet stalling causes include: a PVC for an ordinal pod failing to provision or bind (blocking all higher ordinals), the pod for a given ordinal crashing and blocking the ordered rollout, insufficient cluster resources to schedule the next pod in sequence, a volumeClaimTemplate referring to a StorageClass that doesn't exist, and the StatefulSet's updateStrategy being RollingUpdate with a maxUnavailable of 0 causing a single unhealthy pod to block progress.",
+    "kb_source": "statefulset_stalling",
+    "section": "causes"
+  },
+  {
+    "question": "How do you fix a stalled StatefulSet rollout in Kubernetes?",
+    "ground_truth": "Fix a stalled StatefulSet by: identifying the blocking pod ordinal with kubectl get pods -l app=<name>. Describe the blocking pod to find the root cause. If PVC binding is the issue, resolve the storage class or provisioner problem. If the pod is crash-looping, fix the application or configuration error. Delete the stuck pod to trigger a re-creation attempt. For persistent rollout blocks, consider kubectl rollout undo statefulset <name> to revert to the previous stable configuration.",
+    "kb_source": "statefulset_stalling",
+    "section": "resolution"
+  },
+  {
+    "question": "What are the symptoms of a failing CronJob in Kubernetes?",
+    "ground_truth": "CronJob failure symptoms include: no Job pods being created at the scheduled time, Jobs being created but Pods immediately entering Error or OOMKilled state, kubectl get cronjob showing LAST SCHEDULE as never or very old, ACTIVE count showing stuck running jobs that never complete, and missed schedule events appearing if a CronJob misses more than 100 schedules.",
+    "kb_source": "cronjob_failure",
+    "section": "symptoms"
+  },
+  {
+    "question": "What causes CronJob failures in Kubernetes?",
+    "ground_truth": "CronJob failures are caused by: the cron schedule expression being invalid, the concurrencyPolicy being Forbid and a previous job still running blocks new ones, the startingDeadlineSeconds being too short causing jobs to be missed, the job's container command failing with a non-zero exit code, the backoffLimit being reached with repeated job pod failures, and the CronJob namespace having ResourceQuota that prevents new Job pods.",
+    "kb_source": "cronjob_failure",
+    "section": "causes"
+  },
+  {
+    "question": "How do you diagnose and fix a Kubernetes CronJob that is not running?",
+    "ground_truth": "Diagnose a failing CronJob by: checking kubectl describe cronjob <name> for events and schedule status. Verify the schedule syntax with a cron expression validator. Check for suspended: true in the spec. If jobs are failing, inspect the most recent Job with kubectl get jobs and pod logs. Fix the container command or increase resource limits. If concurrencyPolicy is blocking, delete stuck jobs. Set successfulJobsHistoryLimit and failedJobsHistoryLimit to retain history for debugging.",
+    "kb_source": "cronjob_failure",
+    "section": "resolution"
+  },
+  {
+    "question": "What symptoms indicate the Kubernetes API server is unreachable?",
+    "ground_truth": "API server unreachable symptoms include: kubectl commands returning Unable to connect to the server, all cluster operations failing, the kubeconfig endpoint not responding on port 6443, nodes showing NotReady because kubelet cannot reach the API server, controller-manager and scheduler logs showing connection errors, and cluster-wide workload disruption as controllers cannot reconcile state.",
+    "kb_source": "api_server_unreachable",
+    "section": "symptoms"
+  },
+  {
+    "question": "What are the common causes of the Kubernetes API server becoming unreachable?",
+    "ground_truth": "API server unreachable causes include: the kube-apiserver process crashing or being OOMKilled on the control plane node, the control plane node itself being down or NotReady, etcd being unavailable causing the API server to refuse requests, a certificate expiry preventing the API server from serving TLS, firewall rules blocking port 6443, and misconfigured kube-apiserver flags causing startup failure.",
+    "kb_source": "api_server_unreachable",
+    "section": "causes"
+  },
+  {
+    "question": "How do you recover a Kubernetes cluster when the API server is unreachable?",
+    "ground_truth": "Recover by: SSH directly to the control plane node. Check the kube-apiserver static pod: journalctl -u kubelet or check /var/log/containers/kube-apiserver*. If it crashed, check disk space and memory. Verify etcd is healthy: ETCDCTL_API=3 etcdctl endpoint health. If certificates expired, renew them with kubeadm certs renew. Restart kubelet with systemctl restart kubelet to re-create static pods. Check /etc/kubernetes/manifests/kube-apiserver.yaml for configuration errors.",
+    "kb_source": "api_server_unreachable",
+    "section": "resolution"
+  },
+  {
+    "question": "What are the symptoms of a webhook admission controller blocking workloads?",
+    "ground_truth": "Webhook admission blocking symptoms include: kubectl apply or kubectl create returning Error from server: admission webhook <name> denied the request with a specific reason, all pod creations in a namespace failing, MutatingWebhookConfiguration or ValidatingWebhookConfiguration events showing failures, the webhook server pod being down causing failurePolicy: Fail webhooks to reject all requests, and previously working deployments suddenly failing after a webhook was added.",
+    "kb_source": "webhook_admission_blocking",
+    "section": "symptoms"
+  },
+  {
+    "question": "What causes admission webhooks to block Kubernetes resource creation?",
+    "ground_truth": "Webhook admission blocking is caused by: the webhook's backend service being unreachable or its pods down, the webhook's TLS certificate being invalid or expired, the webhook's namespaceSelector unintentionally matching namespaces it should not, incorrect business logic in the webhook returning deny for valid resources, the webhook's failurePolicy being Fail and the webhook timing out or erroring, and a webhook policy rejecting resources that don't meet a new compliance requirement.",
+    "kb_source": "webhook_admission_blocking",
+    "section": "causes"
+  },
+  {
+    "question": "How do you fix an admission webhook that is blocking all resource creation?",
+    "ground_truth": "Fix admission webhook blocking by: identifying the webhook with kubectl get mutatingwebhookconfigurations and kubectl get validatingwebhookconfigurations. Check the webhook service and pods with kubectl get pods -n <webhook-namespace>. If the webhook pod is down, restart it. If the webhook is broken and must be bypassed, temporarily set failurePolicy: Ignore or delete the webhook configuration. Fix the TLS certificate if expired. Narrow the namespaceSelector to avoid matching system namespaces. Reapply the webhook configuration after fixing.",
+    "kb_source": "webhook_admission_blocking",
+    "section": "resolution"
+  }
+]

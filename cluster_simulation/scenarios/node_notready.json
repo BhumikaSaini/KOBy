@@ -1,0 +1,332 @@
+{
+  "metadata": {
+    "scenario": "node_notready",
+    "description": "worker-node-2 is NotReady due to critical disk pressure — kubelet stopped posting status, pods on the affected node are in Unknown phase",
+    "cluster_name": "koby-demo-cluster"
+  },
+  "nodes": {
+    "worker-node-1": {
+      "name": "worker-node-1",
+      "status": "Ready",
+      "roles": ["worker"],
+      "capacity": {
+        "cpu": "4",
+        "memory": "8Gi",
+        "pods": "110"
+      },
+      "allocatable": {
+        "cpu": "3920m",
+        "memory": "7548Mi",
+        "pods": "110"
+      },
+      "taints": [],
+      "labels": {
+        "kubernetes.io/hostname": "worker-node-1",
+        "kubernetes.io/arch": "amd64",
+        "kubernetes.io/os": "linux",
+        "node-role.kubernetes.io/worker": ""
+      },
+      "conditions": [
+        {"type": "MemoryPressure", "status": "False", "reason": "KubeletHasSufficientMemory", "message": "kubelet has sufficient memory available"},
+        {"type": "DiskPressure",   "status": "False", "reason": "KubeletHasNoDiskPressure",   "message": "kubelet has no disk pressure"},
+        {"type": "PIDPressure",    "status": "False", "reason": "KubeletHasSufficientPID",     "message": "kubelet has sufficient PID available"},
+        {"type": "Ready",          "status": "True",  "reason": "KubeletReady",                "message": "kubelet is posting ready status"}
+      ],
+      "allocated_pods": 13
+    },
+    "worker-node-2": {
+      "name": "worker-node-2",
+      "status": "NotReady",
+      "roles": ["worker"],
+      "capacity": {
+        "cpu": "4",
+        "memory": "8Gi",
+        "pods": "110"
+      },
+      "allocatable": {
+        "cpu": "3920m",
+        "memory": "7548Mi",
+        "pods": "110"
+      },
+      "taints": [
+        {
+          "key": "node.kubernetes.io/disk-pressure",
+          "effect": "NoSchedule",
+          "value": null
+        },
+        {
+          "key": "node.kubernetes.io/not-ready",
+          "effect": "NoExecute",
+          "value": null
+        }
+      ],
+      "labels": {
+        "kubernetes.io/hostname": "worker-node-2",
+        "kubernetes.io/arch": "amd64",
+        "kubernetes.io/os": "linux",
+        "node-role.kubernetes.io/worker": ""
+      },
+      "conditions": [
+        {"type": "MemoryPressure", "status": "False", "reason": "KubeletHasSufficientMemory", "message": "kubelet has sufficient memory available"},
+        {"type": "DiskPressure",   "status": "True",  "reason": "KubeletHasDiskPressure",     "message": "kubelet has disk pressure: nodefs.available<5%, nodefs.inodesFree<5%"},
+        {"type": "PIDPressure",    "status": "False", "reason": "KubeletHasSufficientPID",     "message": "kubelet has sufficient PID available"},
+        {"type": "Ready",          "status": "False", "reason": "KubeletNotReady",             "message": "PLEG is not healthy: pleg was last seen active 3m28s ago; threshold is 3m0s"}
+      ],
+      "allocated_pods": 6
+    },
+    "worker-node-3": {
+      "name": "worker-node-3",
+      "status": "Ready",
+      "roles": ["worker"],
+      "capacity": {
+        "cpu": "4",
+        "memory": "8Gi",
+        "pods": "110"
+      },
+      "allocatable": {
+        "cpu": "3920m",
+        "memory": "7548Mi",
+        "pods": "110"
+      },
+      "taints": [],
+      "labels": {
+        "kubernetes.io/hostname": "worker-node-3",
+        "kubernetes.io/arch": "amd64",
+        "kubernetes.io/os": "linux",
+        "node-role.kubernetes.io/worker": ""
+      },
+      "conditions": [
+        {"type": "MemoryPressure", "status": "False", "reason": "KubeletHasSufficientMemory", "message": "kubelet has sufficient memory available"},
+        {"type": "DiskPressure",   "status": "False", "reason": "KubeletHasNoDiskPressure",   "message": "kubelet has no disk pressure"},
+        {"type": "PIDPressure",    "status": "False", "reason": "KubeletHasSufficientPID",     "message": "kubelet has sufficient PID available"},
+        {"type": "Ready",          "status": "True",  "reason": "KubeletReady",                "message": "kubelet is posting ready status"}
+      ],
+      "allocated_pods": 10
+    }
+  },
+  "namespaces": {
+    "default": {
+      "pods": {
+        "api-gateway-7b5c8d9f4-lm3nk": {
+          "name": "api-gateway-7b5c8d9f4-lm3nk",
+          "namespace": "default",
+          "phase": "Unknown",
+          "node_name": "worker-node-2",
+          "labels": {
+            "app": "api-gateway",
+            "pod-template-hash": "7b5c8d9f4"
+          },
+          "conditions": [
+            {"type": "Initialized",    "status": "True",  "reason": null,                  "message": null},
+            {"type": "Ready",          "status": "Unknown","reason": "NodeLost",            "message": "Node condition unknown"},
+            {"type": "ContainersReady","status": "Unknown","reason": "NodeLost",            "message": "Node condition unknown"},
+            {"type": "PodScheduled",   "status": "True",  "reason": null,                  "message": null}
+          ],
+          "restart_count": 0,
+          "containers": [
+            {
+              "name": "api-gateway",
+              "image": "mycompany/api-gateway:v1.2.0",
+              "ready": false,
+              "restart_count": 0,
+              "state": "running",
+              "state_reason": null,
+              "state_message": null
+            }
+          ],
+          "logs": {
+            "api-gateway": [
+              "2024-01-15T12:00:01Z INFO  api-gateway v1.2.0 starting",
+              "2024-01-15T12:00:02Z INFO  Listening on :8080",
+              "2024-01-15T12:00:05Z INFO  Health check registered at /health",
+              "2024-01-15T12:15:33Z INFO  GET /health 200 2ms",
+              "2024-01-15T12:30:11Z INFO  GET /health 200 2ms",
+              "2024-01-15T12:42:07Z INFO  GET /api/v1/products 200 45ms"
+            ]
+          }
+        },
+        "worker-job-6c4f7d8b9-vp2xs": {
+          "name": "worker-job-6c4f7d8b9-vp2xs",
+          "namespace": "default",
+          "phase": "Unknown",
+          "node_name": "worker-node-2",
+          "labels": {
+            "app": "worker-job",
+            "pod-template-hash": "6c4f7d8b9"
+          },
+          "conditions": [
+            {"type": "Initialized",    "status": "True",   "reason": null,      "message": null},
+            {"type": "Ready",          "status": "Unknown", "reason": "NodeLost","message": "Node condition unknown"},
+            {"type": "ContainersReady","status": "Unknown", "reason": "NodeLost","message": "Node condition unknown"},
+            {"type": "PodScheduled",   "status": "True",   "reason": null,      "message": null}
+          ],
+          "restart_count": 0,
+          "containers": [
+            {
+              "name": "worker",
+              "image": "mycompany/worker-job:v0.9.5",
+              "ready": false,
+              "restart_count": 0,
+              "state": "running",
+              "state_reason": null,
+              "state_message": null
+            }
+          ],
+          "logs": {
+            "worker": [
+              "2024-01-15T12:01:00Z INFO  worker-job v0.9.5 starting",
+              "2024-01-15T12:01:01Z INFO  Connected to queue broker",
+              "2024-01-15T12:01:01Z INFO  Waiting for messages...",
+              "2024-01-15T12:20:00Z INFO  Processing job job-id=abc123 type=email_send",
+              "2024-01-15T12:20:01Z INFO  Job completed job-id=abc123 duration=1.2s"
+            ]
+          }
+        },
+        "api-gateway-7b5c8d9f4-r9twp": {
+          "name": "api-gateway-7b5c8d9f4-r9twp",
+          "namespace": "default",
+          "phase": "Running",
+          "node_name": "worker-node-1",
+          "labels": {
+            "app": "api-gateway",
+            "pod-template-hash": "7b5c8d9f4"
+          },
+          "conditions": [
+            {"type": "Initialized",    "status": "True", "reason": null, "message": null},
+            {"type": "Ready",          "status": "True", "reason": null, "message": null},
+            {"type": "ContainersReady","status": "True", "reason": null, "message": null},
+            {"type": "PodScheduled",   "status": "True", "reason": null, "message": null}
+          ],
+          "restart_count": 0,
+          "containers": [
+            {
+              "name": "api-gateway",
+              "image": "mycompany/api-gateway:v1.2.0",
+              "ready": true,
+              "restart_count": 0,
+              "state": "running",
+              "state_reason": null,
+              "state_message": null
+            }
+          ],
+          "logs": {
+            "api-gateway": [
+              "2024-01-15T12:00:02Z INFO  api-gateway v1.2.0 starting",
+              "2024-01-15T12:00:03Z INFO  Listening on :8080",
+              "2024-01-15T12:00:06Z INFO  Health check registered at /health",
+              "2024-01-15T12:45:00Z INFO  GET /health 200 1ms"
+            ]
+          }
+        }
+      },
+      "deployments": {
+        "api-gateway": {
+          "name": "api-gateway",
+          "namespace": "default",
+          "replicas_desired": 2,
+          "replicas_ready": 1,
+          "replicas_available": 1,
+          "selector": {"app": "api-gateway"},
+          "template_labels": {"app": "api-gateway"},
+          "conditions": [
+            {"type": "Available",   "status": "True",  "reason": "MinimumReplicasAvailable", "message": "Deployment has minimum availability."},
+            {"type": "Progressing", "status": "True",  "reason": "NewReplicaSetAvailable",   "message": "ReplicaSet \"api-gateway-7b5c8d9f4\" has successfully progressed."}
+          ],
+          "resource_limits": {"cpu": "500m", "memory": "256Mi"},
+          "resource_requests": {"cpu": "100m", "memory": "128Mi"}
+        },
+        "worker-job": {
+          "name": "worker-job",
+          "namespace": "default",
+          "replicas_desired": 1,
+          "replicas_ready": 0,
+          "replicas_available": 0,
+          "selector": {"app": "worker-job"},
+          "template_labels": {"app": "worker-job"},
+          "conditions": [
+            {"type": "Available",   "status": "False", "reason": "MinimumReplicasUnavailable", "message": "Deployment does not have minimum availability."},
+            {"type": "Progressing", "status": "True",  "reason": "NewReplicaSetAvailable",     "message": "ReplicaSet \"worker-job-6c4f7d8b9\" has successfully progressed."}
+          ],
+          "resource_limits": {"cpu": "500m", "memory": "256Mi"},
+          "resource_requests": {"cpu": "100m", "memory": "128Mi"}
+        }
+      },
+      "services": {
+        "api-gateway": {
+          "name": "api-gateway",
+          "namespace": "default",
+          "type": "ClusterIP",
+          "cluster_ip": "10.96.55.200",
+          "selector": {"app": "api-gateway"},
+          "ports": [
+            {"name": "http", "port": 80, "target_port": 8080, "protocol": "TCP"}
+          ],
+          "endpoints": ["10.244.1.44:8080"],
+          "endpoint_count": 1
+        },
+        "kubernetes": {
+          "name": "kubernetes",
+          "namespace": "default",
+          "type": "ClusterIP",
+          "cluster_ip": "10.96.0.1",
+          "selector": {},
+          "ports": [{"name": "https", "port": 443, "target_port": 6443, "protocol": "TCP"}],
+          "endpoints": ["192.168.1.100:6443"],
+          "endpoint_count": 1
+        }
+      },
+      "configmaps": {},
+      "pvcs": {},
+      "ingresses": {
+        "api-ingress": {
+          "name": "api-ingress",
+          "namespace": "default",
+          "class_name": "nginx",
+          "rules": [
+            {
+              "host": "api.koby-demo.internal",
+              "paths": [{"path": "/", "service_name": "api-gateway", "service_port": 80}]
+            }
+          ],
+          "tls_enabled": false,
+          "tls_secrets": []
+        }
+      },
+      "resource_quotas": {},
+      "events": [
+        {
+          "type": "Warning",
+          "reason": "NodeNotReady",
+          "message": "Node worker-node-2 status is now: NodeNotReady",
+          "involved_object": {"kind": "Node", "name": "worker-node-2", "namespace": ""},
+          "count": 1,
+          "last_time": "2024-01-15T12:45:28Z"
+        },
+        {
+          "type": "Warning",
+          "reason": "NodeHasDiskPressure",
+          "message": "Node worker-node-2 status is now: NodeHasDiskPressure",
+          "involved_object": {"kind": "Node", "name": "worker-node-2", "namespace": ""},
+          "count": 1,
+          "last_time": "2024-01-15T12:42:00Z"
+        },
+        {
+          "type": "Warning",
+          "reason": "TaintManagerEviction",
+          "message": "Marking for deletion Pod default/api-gateway-7b5c8d9f4-lm3nk",
+          "involved_object": {"kind": "Pod", "name": "api-gateway-7b5c8d9f4-lm3nk", "namespace": "default"},
+          "count": 1,
+          "last_time": "2024-01-15T12:47:28Z"
+        },
+        {
+          "type": "Warning",
+          "reason": "TaintManagerEviction",
+          "message": "Marking for deletion Pod default/worker-job-6c4f7d8b9-vp2xs",
+          "involved_object": {"kind": "Pod", "name": "worker-job-6c4f7d8b9-vp2xs", "namespace": "default"},
+          "count": 1,
+          "last_time": "2024-01-15T12:47:28Z"
+        }
+      ]
+    }
+  }
+}

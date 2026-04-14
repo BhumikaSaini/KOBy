@@ -1,0 +1,235 @@
+{
+  "metadata": {
+    "scenario": "oomkilled",
+    "description": "ml-inference deployment OOMKilled repeatedly because the 256Mi memory limit is insufficient for loading the ML model (~512Mi required)",
+    "cluster_name": "koby-demo-cluster"
+  },
+  "nodes": {
+    "worker-node-1": {
+      "name": "worker-node-1",
+      "status": "Ready",
+      "roles": ["worker"],
+      "capacity": {
+        "cpu": "8",
+        "memory": "16Gi",
+        "pods": "110"
+      },
+      "allocatable": {
+        "cpu": "7850m",
+        "memory": "15360Mi",
+        "pods": "110"
+      },
+      "taints": [],
+      "labels": {
+        "kubernetes.io/hostname": "worker-node-1",
+        "kubernetes.io/arch": "amd64",
+        "kubernetes.io/os": "linux",
+        "node-role.kubernetes.io/worker": ""
+      },
+      "conditions": [
+        {"type": "MemoryPressure", "status": "False", "reason": "KubeletHasSufficientMemory", "message": "kubelet has sufficient memory available"},
+        {"type": "DiskPressure",   "status": "False", "reason": "KubeletHasNoDiskPressure",   "message": "kubelet has no disk pressure"},
+        {"type": "PIDPressure",    "status": "False", "reason": "KubeletHasSufficientPID",     "message": "kubelet has sufficient PID available"},
+        {"type": "Ready",          "status": "True",  "reason": "KubeletReady",                "message": "kubelet is posting ready status"}
+      ],
+      "allocated_pods": 8
+    },
+    "worker-node-2": {
+      "name": "worker-node-2",
+      "status": "Ready",
+      "roles": ["worker"],
+      "capacity": {
+        "cpu": "8",
+        "memory": "16Gi",
+        "pods": "110"
+      },
+      "allocatable": {
+        "cpu": "7850m",
+        "memory": "15360Mi",
+        "pods": "110"
+      },
+      "taints": [],
+      "labels": {
+        "kubernetes.io/hostname": "worker-node-2",
+        "kubernetes.io/arch": "amd64",
+        "kubernetes.io/os": "linux",
+        "node-role.kubernetes.io/worker": ""
+      },
+      "conditions": [
+        {"type": "MemoryPressure", "status": "False", "reason": "KubeletHasSufficientMemory", "message": "kubelet has sufficient memory available"},
+        {"type": "DiskPressure",   "status": "False", "reason": "KubeletHasNoDiskPressure",   "message": "kubelet has no disk pressure"},
+        {"type": "PIDPressure",    "status": "False", "reason": "KubeletHasSufficientPID",     "message": "kubelet has sufficient PID available"},
+        {"type": "Ready",          "status": "True",  "reason": "KubeletReady",                "message": "kubelet is posting ready status"}
+      ],
+      "allocated_pods": 10
+    }
+  },
+  "namespaces": {
+    "default": {
+      "pods": {
+        "ml-inference-6c8f94d7b-wt5pq": {
+          "name": "ml-inference-6c8f94d7b-wt5pq",
+          "namespace": "default",
+          "phase": "Running",
+          "node_name": "worker-node-1",
+          "labels": {
+            "app": "ml-inference",
+            "pod-template-hash": "6c8f94d7b"
+          },
+          "conditions": [
+            {"type": "Initialized",    "status": "True",  "reason": null,               "message": null},
+            {"type": "Ready",          "status": "False", "reason": "ContainersNotReady","message": "containers with unready status: [inference-server]"},
+            {"type": "ContainersReady","status": "False", "reason": "ContainersNotReady","message": "containers with unready status: [inference-server]"},
+            {"type": "PodScheduled",   "status": "True",  "reason": null,               "message": null}
+          ],
+          "restart_count": 3,
+          "containers": [
+            {
+              "name": "inference-server",
+              "image": "mycompany/ml-inference:v2.1.0",
+              "ready": false,
+              "restart_count": 3,
+              "state": "waiting",
+              "state_reason": "CrashLoopBackOff",
+              "state_message": "back-off 1m20s restarting failed container=inference-server pod=ml-inference-6c8f94d7b-wt5pq_default"
+            }
+          ],
+          "logs": {
+            "inference-server": [
+              "2024-01-15T09:10:02Z INFO  ML Inference Server v2.1.0 starting",
+              "2024-01-15T09:10:02Z INFO  Python 3.11.4 | torch 2.1.0+cpu",
+              "2024-01-15T09:10:02Z INFO  Loading model: sentence-transformers/all-mpnet-base-v2",
+              "2024-01-15T09:10:02Z INFO  Model path: /models/all-mpnet-base-v2",
+              "2024-01-15T09:10:02Z INFO  Initialising tokenizer...",
+              "2024-01-15T09:10:03Z INFO  Tokenizer loaded (128MB)",
+              "2024-01-15T09:10:03Z INFO  Loading model weights into memory...",
+              "2024-01-15T09:10:03Z INFO  Allocated 64MB for embedding layer",
+              "2024-01-15T09:10:04Z INFO  Allocated 128MB for attention heads (layer 1-6)",
+              "2024-01-15T09:10:04Z INFO  Allocated 128MB for attention heads (layer 7-12)",
+              "2024-01-15T09:10:04Z INFO  Memory usage: 320MB / 256MB limit — approaching ceiling",
+              "2024-01-15T09:10:04Z WARN  Allocating final dense layers (requires ~200MB additional)...",
+              "2024-01-15T09:10:05Z FATAL Killed"
+            ]
+          }
+        }
+      },
+      "deployments": {
+        "ml-inference": {
+          "name": "ml-inference",
+          "namespace": "default",
+          "replicas_desired": 1,
+          "replicas_ready": 0,
+          "replicas_available": 0,
+          "selector": {"app": "ml-inference"},
+          "template_labels": {"app": "ml-inference"},
+          "conditions": [
+            {"type": "Available",   "status": "False", "reason": "MinimumReplicasUnavailable", "message": "Deployment does not have minimum availability."},
+            {"type": "Progressing", "status": "True",  "reason": "ReplicaSetUpdated",          "message": "ReplicaSet \"ml-inference-6c8f94d7b\" is progressing."}
+          ],
+          "resource_limits": {
+            "cpu": "2000m",
+            "memory": "256Mi"
+          },
+          "resource_requests": {
+            "cpu": "500m",
+            "memory": "256Mi"
+          }
+        },
+        "nginx-deployment": {
+          "name": "nginx-deployment",
+          "namespace": "default",
+          "replicas_desired": 1,
+          "replicas_ready": 1,
+          "replicas_available": 1,
+          "selector": {"app": "nginx"},
+          "template_labels": {"app": "nginx"},
+          "conditions": [
+            {"type": "Available",   "status": "True", "reason": "MinimumReplicasAvailable", "message": "Deployment has minimum availability."},
+            {"type": "Progressing", "status": "True", "reason": "NewReplicaSetAvailable",   "message": "ReplicaSet \"nginx-deployment-5d59d67564\" has successfully progressed."}
+          ],
+          "resource_limits": {"cpu": "200m", "memory": "128Mi"},
+          "resource_requests": {"cpu": "50m",  "memory": "64Mi"}
+        }
+      },
+      "services": {
+        "ml-inference": {
+          "name": "ml-inference",
+          "namespace": "default",
+          "type": "ClusterIP",
+          "cluster_ip": "10.96.12.88",
+          "selector": {"app": "ml-inference"},
+          "ports": [
+            {"name": "http",    "port": 80,   "target_port": 8000, "protocol": "TCP"},
+            {"name": "metrics", "port": 9090, "target_port": 9090, "protocol": "TCP"}
+          ],
+          "endpoints": [],
+          "endpoint_count": 0
+        },
+        "kubernetes": {
+          "name": "kubernetes",
+          "namespace": "default",
+          "type": "ClusterIP",
+          "cluster_ip": "10.96.0.1",
+          "selector": {},
+          "ports": [{"name": "https", "port": 443, "target_port": 6443, "protocol": "TCP"}],
+          "endpoints": ["192.168.1.100:6443"],
+          "endpoint_count": 1
+        }
+      },
+      "configmaps": {
+        "ml-inference-config": {
+          "name": "ml-inference-config",
+          "namespace": "default",
+          "data": {
+            "MODEL_NAME": "sentence-transformers/all-mpnet-base-v2",
+            "MODEL_PATH": "/models/all-mpnet-base-v2",
+            "WORKERS": "1",
+            "MAX_BATCH_SIZE": "32",
+            "LOG_LEVEL": "info"
+          },
+          "key_count": 5
+        }
+      },
+      "pvcs": {
+        "ml-models-pvc": {
+          "name": "ml-models-pvc",
+          "namespace": "default",
+          "phase": "Bound",
+          "storage_class": "standard",
+          "access_modes": ["ReadOnlyMany"],
+          "capacity": "10Gi",
+          "bound_pv": "pv-ml-models-001",
+          "conditions": []
+        }
+      },
+      "ingresses": {},
+      "resource_quotas": {},
+      "events": [
+        {
+          "type": "Warning",
+          "reason": "OOMKilling",
+          "message": "Memory limit reached. Container inference-server in pod ml-inference-6c8f94d7b-wt5pq was OOM killed. Container used 263Mi of 256Mi limit.",
+          "involved_object": {"kind": "Pod", "name": "ml-inference-6c8f94d7b-wt5pq", "namespace": "default"},
+          "count": 3,
+          "last_time": "2024-01-15T09:10:05Z"
+        },
+        {
+          "type": "Warning",
+          "reason": "BackOff",
+          "message": "Back-off restarting failed container inference-server in pod ml-inference-6c8f94d7b-wt5pq_default",
+          "involved_object": {"kind": "Pod", "name": "ml-inference-6c8f94d7b-wt5pq", "namespace": "default"},
+          "count": 3,
+          "last_time": "2024-01-15T09:11:40Z"
+        },
+        {
+          "type": "Warning",
+          "reason": "MinimumReplicasUnavailable",
+          "message": "Deployment does not have minimum availability.",
+          "involved_object": {"kind": "Deployment", "name": "ml-inference", "namespace": "default"},
+          "count": 1,
+          "last_time": "2024-01-15T09:10:02Z"
+        }
+      ]
+    }
+  }
+}

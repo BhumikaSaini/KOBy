@@ -1,0 +1,347 @@
+{
+  "metadata": {
+    "scenario": "imagepullbackoff",
+    "description": "frontend deployment stuck in ImagePullBackOff because image tag v2.5.1-hotfix was pushed to the wrong registry namespace and is not accessible",
+    "cluster_name": "koby-demo-cluster"
+  },
+  "nodes": {
+    "worker-node-1": {
+      "name": "worker-node-1",
+      "status": "Ready",
+      "roles": ["worker"],
+      "capacity": {
+        "cpu": "4",
+        "memory": "8Gi",
+        "pods": "110"
+      },
+      "allocatable": {
+        "cpu": "3920m",
+        "memory": "7548Mi",
+        "pods": "110"
+      },
+      "taints": [],
+      "labels": {
+        "kubernetes.io/hostname": "worker-node-1",
+        "kubernetes.io/arch": "amd64",
+        "kubernetes.io/os": "linux",
+        "node-role.kubernetes.io/worker": ""
+      },
+      "conditions": [
+        {"type": "MemoryPressure", "status": "False", "reason": "KubeletHasSufficientMemory", "message": "kubelet has sufficient memory available"},
+        {"type": "DiskPressure",   "status": "False", "reason": "KubeletHasNoDiskPressure",   "message": "kubelet has no disk pressure"},
+        {"type": "PIDPressure",    "status": "False", "reason": "KubeletHasSufficientPID",     "message": "kubelet has sufficient PID available"},
+        {"type": "Ready",          "status": "True",  "reason": "KubeletReady",                "message": "kubelet is posting ready status"}
+      ],
+      "allocated_pods": 9
+    },
+    "worker-node-2": {
+      "name": "worker-node-2",
+      "status": "Ready",
+      "roles": ["worker"],
+      "capacity": {
+        "cpu": "4",
+        "memory": "8Gi",
+        "pods": "110"
+      },
+      "allocatable": {
+        "cpu": "3920m",
+        "memory": "7548Mi",
+        "pods": "110"
+      },
+      "taints": [],
+      "labels": {
+        "kubernetes.io/hostname": "worker-node-2",
+        "kubernetes.io/arch": "amd64",
+        "kubernetes.io/os": "linux",
+        "node-role.kubernetes.io/worker": ""
+      },
+      "conditions": [
+        {"type": "MemoryPressure", "status": "False", "reason": "KubeletHasSufficientMemory", "message": "kubelet has sufficient memory available"},
+        {"type": "DiskPressure",   "status": "False", "reason": "KubeletHasNoDiskPressure",   "message": "kubelet has no disk pressure"},
+        {"type": "PIDPressure",    "status": "False", "reason": "KubeletHasSufficientPID",     "message": "kubelet has sufficient PID available"},
+        {"type": "Ready",          "status": "True",  "reason": "KubeletReady",                "message": "kubelet is posting ready status"}
+      ],
+      "allocated_pods": 11
+    }
+  },
+  "namespaces": {
+    "staging": {
+      "pods": {
+        "frontend-5f8d9c6b7-m4xtk": {
+          "name": "frontend-5f8d9c6b7-m4xtk",
+          "namespace": "staging",
+          "phase": "Pending",
+          "node_name": "worker-node-1",
+          "labels": {
+            "app": "frontend",
+            "env": "staging",
+            "pod-template-hash": "5f8d9c6b7"
+          },
+          "conditions": [
+            {"type": "Initialized",    "status": "True",  "reason": null,             "message": null},
+            {"type": "Ready",          "status": "False", "reason": "ContainersNotReady", "message": "containers with unready status: [frontend]"},
+            {"type": "ContainersReady","status": "False", "reason": "ContainersNotReady", "message": "containers with unready status: [frontend]"},
+            {"type": "PodScheduled",   "status": "True",  "reason": null,             "message": null}
+          ],
+          "restart_count": 0,
+          "containers": [
+            {
+              "name": "frontend",
+              "image": "myregistry.io/mycompany/frontend:v2.5.1-hotfix",
+              "ready": false,
+              "restart_count": 0,
+              "state": "waiting",
+              "state_reason": "ImagePullBackOff",
+              "state_message": "Back-off pulling image \"myregistry.io/mycompany/frontend:v2.5.1-hotfix\""
+            }
+          ],
+          "logs": {
+            "frontend": []
+          }
+        },
+        "frontend-5f8d9c6b7-rp9sw": {
+          "name": "frontend-5f8d9c6b7-rp9sw",
+          "namespace": "staging",
+          "phase": "Pending",
+          "node_name": "worker-node-2",
+          "labels": {
+            "app": "frontend",
+            "env": "staging",
+            "pod-template-hash": "5f8d9c6b7"
+          },
+          "conditions": [
+            {"type": "Initialized",    "status": "True",  "reason": null,             "message": null},
+            {"type": "Ready",          "status": "False", "reason": "ContainersNotReady", "message": "containers with unready status: [frontend]"},
+            {"type": "ContainersReady","status": "False", "reason": "ContainersNotReady", "message": "containers with unready status: [frontend]"},
+            {"type": "PodScheduled",   "status": "True",  "reason": null,             "message": null}
+          ],
+          "restart_count": 0,
+          "containers": [
+            {
+              "name": "frontend",
+              "image": "myregistry.io/mycompany/frontend:v2.5.1-hotfix",
+              "ready": false,
+              "restart_count": 0,
+              "state": "waiting",
+              "state_reason": "ImagePullBackOff",
+              "state_message": "Back-off pulling image \"myregistry.io/mycompany/frontend:v2.5.1-hotfix\""
+            }
+          ],
+          "logs": {
+            "frontend": []
+          }
+        },
+        "backend-api-8b4c7d9f6-hj2lx": {
+          "name": "backend-api-8b4c7d9f6-hj2lx",
+          "namespace": "staging",
+          "phase": "Running",
+          "node_name": "worker-node-1",
+          "labels": {
+            "app": "backend-api",
+            "env": "staging",
+            "pod-template-hash": "8b4c7d9f6"
+          },
+          "conditions": [
+            {"type": "Initialized",    "status": "True", "reason": null, "message": null},
+            {"type": "Ready",          "status": "True", "reason": null, "message": null},
+            {"type": "ContainersReady","status": "True", "reason": null, "message": null},
+            {"type": "PodScheduled",   "status": "True", "reason": null, "message": null}
+          ],
+          "restart_count": 0,
+          "containers": [
+            {
+              "name": "backend-api",
+              "image": "myregistry.io/mycompany/backend-api:v1.8.3",
+              "ready": true,
+              "restart_count": 0,
+              "state": "running",
+              "state_reason": null,
+              "state_message": null
+            }
+          ],
+          "logs": {
+            "backend-api": [
+              "2024-01-15T10:00:01Z INFO  backend-api v1.8.3 listening on :3001",
+              "2024-01-15T10:00:05Z INFO  Health check passed"
+            ]
+          }
+        }
+      },
+      "deployments": {
+        "frontend": {
+          "name": "frontend",
+          "namespace": "staging",
+          "replicas_desired": 2,
+          "replicas_ready": 0,
+          "replicas_available": 0,
+          "selector": {"app": "frontend", "env": "staging"},
+          "template_labels": {"app": "frontend", "env": "staging"},
+          "conditions": [
+            {"type": "Available",   "status": "False", "reason": "MinimumReplicasUnavailable", "message": "Deployment does not have minimum availability."},
+            {"type": "Progressing", "status": "True",  "reason": "ReplicaSetUpdated",          "message": "ReplicaSet \"frontend-5f8d9c6b7\" is progressing."}
+          ],
+          "resource_limits": {
+            "cpu": "500m",
+            "memory": "256Mi"
+          },
+          "resource_requests": {
+            "cpu": "100m",
+            "memory": "128Mi"
+          }
+        },
+        "backend-api": {
+          "name": "backend-api",
+          "namespace": "staging",
+          "replicas_desired": 1,
+          "replicas_ready": 1,
+          "replicas_available": 1,
+          "selector": {"app": "backend-api", "env": "staging"},
+          "template_labels": {"app": "backend-api", "env": "staging"},
+          "conditions": [
+            {"type": "Available",   "status": "True", "reason": "MinimumReplicasAvailable", "message": "Deployment has minimum availability."},
+            {"type": "Progressing", "status": "True", "reason": "NewReplicaSetAvailable",   "message": "ReplicaSet \"backend-api-8b4c7d9f6\" has successfully progressed."}
+          ],
+          "resource_limits": {"cpu": "500m", "memory": "512Mi"},
+          "resource_requests": {"cpu": "100m", "memory": "256Mi"}
+        }
+      },
+      "services": {
+        "frontend": {
+          "name": "frontend",
+          "namespace": "staging",
+          "type": "ClusterIP",
+          "cluster_ip": "10.96.78.34",
+          "selector": {"app": "frontend", "env": "staging"},
+          "ports": [
+            {"name": "http", "port": 80, "target_port": 3000, "protocol": "TCP"}
+          ],
+          "endpoints": [],
+          "endpoint_count": 0
+        },
+        "backend-api": {
+          "name": "backend-api",
+          "namespace": "staging",
+          "type": "ClusterIP",
+          "cluster_ip": "10.96.78.91",
+          "selector": {"app": "backend-api", "env": "staging"},
+          "ports": [
+            {"name": "http", "port": 80, "target_port": 3001, "protocol": "TCP"}
+          ],
+          "endpoints": ["10.244.1.31:3001"],
+          "endpoint_count": 1
+        }
+      },
+      "configmaps": {
+        "frontend-config": {
+          "name": "frontend-config",
+          "namespace": "staging",
+          "data": {
+            "NEXT_PUBLIC_API_URL": "http://backend-api.staging.svc.cluster.local",
+            "NEXT_PUBLIC_ENV": "staging"
+          },
+          "key_count": 2
+        },
+        "registry-config": {
+          "name": "registry-config",
+          "namespace": "staging",
+          "data": {
+            "REGISTRY_HOST": "myregistry.io",
+            "IMAGE_PULL_POLICY": "Always"
+          },
+          "key_count": 2
+        }
+      },
+      "pvcs": {},
+      "ingresses": {
+        "staging-ingress": {
+          "name": "staging-ingress",
+          "namespace": "staging",
+          "class_name": "nginx",
+          "rules": [
+            {
+              "host": "staging.koby-demo.internal",
+              "paths": [
+                {"path": "/",    "service_name": "frontend",    "service_port": 80},
+                {"path": "/api", "service_name": "backend-api", "service_port": 80}
+              ]
+            }
+          ],
+          "tls_enabled": false,
+          "tls_secrets": []
+        }
+      },
+      "resource_quotas": {},
+      "events": [
+        {
+          "type": "Warning",
+          "reason": "Failed",
+          "message": "Failed to pull image \"myregistry.io/mycompany/frontend:v2.5.1-hotfix\": rpc error: code = NotFound desc = failed to pull and unpack image \"myregistry.io/mycompany/frontend:v2.5.1-hotfix\": failed to resolve reference \"myregistry.io/mycompany/frontend:v2.5.1-hotfix\": myregistry.io/mycompany/frontend:v2.5.1-hotfix: not found",
+          "involved_object": {"kind": "Pod", "name": "frontend-5f8d9c6b7-m4xtk", "namespace": "staging"},
+          "count": 4,
+          "last_time": "2024-01-15T10:18:22Z"
+        },
+        {
+          "type": "Warning",
+          "reason": "Failed",
+          "message": "Failed to pull image \"myregistry.io/mycompany/frontend:v2.5.1-hotfix\": rpc error: code = NotFound desc = failed to pull and unpack image \"myregistry.io/mycompany/frontend:v2.5.1-hotfix\": failed to resolve reference \"myregistry.io/mycompany/frontend:v2.5.1-hotfix\": myregistry.io/mycompany/frontend:v2.5.1-hotfix: not found",
+          "involved_object": {"kind": "Pod", "name": "frontend-5f8d9c6b7-rp9sw", "namespace": "staging"},
+          "count": 4,
+          "last_time": "2024-01-15T10:18:45Z"
+        },
+        {
+          "type": "Warning",
+          "reason": "ErrImagePull",
+          "message": "rpc error: code = NotFound desc = failed to pull and unpack image \"myregistry.io/mycompany/frontend:v2.5.1-hotfix\": failed to resolve reference: not found",
+          "involved_object": {"kind": "Pod", "name": "frontend-5f8d9c6b7-m4xtk", "namespace": "staging"},
+          "count": 2,
+          "last_time": "2024-01-15T10:15:01Z"
+        },
+        {
+          "type": "Warning",
+          "reason": "ErrImagePull",
+          "message": "rpc error: code = NotFound desc = failed to pull and unpack image \"myregistry.io/mycompany/frontend:v2.5.1-hotfix\": failed to resolve reference: not found",
+          "involved_object": {"kind": "Pod", "name": "frontend-5f8d9c6b7-rp9sw", "namespace": "staging"},
+          "count": 2,
+          "last_time": "2024-01-15T10:15:24Z"
+        },
+        {
+          "type": "Warning",
+          "reason": "ImagePullBackOff",
+          "message": "Back-off pulling image \"myregistry.io/mycompany/frontend:v2.5.1-hotfix\"",
+          "involved_object": {"kind": "Pod", "name": "frontend-5f8d9c6b7-m4xtk", "namespace": "staging"},
+          "count": 3,
+          "last_time": "2024-01-15T10:18:22Z"
+        },
+        {
+          "type": "Warning",
+          "reason": "MinimumReplicasUnavailable",
+          "message": "Deployment does not have minimum availability.",
+          "involved_object": {"kind": "Deployment", "name": "frontend", "namespace": "staging"},
+          "count": 1,
+          "last_time": "2024-01-15T10:10:00Z"
+        }
+      ]
+    },
+    "default": {
+      "pods": {},
+      "deployments": {},
+      "services": {
+        "kubernetes": {
+          "name": "kubernetes",
+          "namespace": "default",
+          "type": "ClusterIP",
+          "cluster_ip": "10.96.0.1",
+          "selector": {},
+          "ports": [{"name": "https", "port": 443, "target_port": 6443, "protocol": "TCP"}],
+          "endpoints": ["192.168.1.100:6443"],
+          "endpoint_count": 1
+        }
+      },
+      "configmaps": {},
+      "pvcs": {},
+      "ingresses": {},
+      "resource_quotas": {},
+      "events": []
+    }
+  }
+}

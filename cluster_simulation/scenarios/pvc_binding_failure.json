@@ -1,0 +1,280 @@
+{
+  "metadata": {
+    "scenario": "pvc_binding_failure",
+    "description": "postgres StatefulSet pod stuck in Pending because its PVC requests storage class 'fast-ssd' which does not exist in this cluster — only 'standard' is available",
+    "cluster_name": "koby-demo-cluster"
+  },
+  "nodes": {
+    "worker-node-1": {
+      "name": "worker-node-1",
+      "status": "Ready",
+      "roles": ["worker"],
+      "capacity": {
+        "cpu": "4",
+        "memory": "8Gi",
+        "pods": "110"
+      },
+      "allocatable": {
+        "cpu": "3920m",
+        "memory": "7548Mi",
+        "pods": "110"
+      },
+      "taints": [],
+      "labels": {
+        "kubernetes.io/hostname": "worker-node-1",
+        "kubernetes.io/arch": "amd64",
+        "kubernetes.io/os": "linux",
+        "node-role.kubernetes.io/worker": ""
+      },
+      "conditions": [
+        {"type": "MemoryPressure", "status": "False", "reason": "KubeletHasSufficientMemory", "message": "kubelet has sufficient memory available"},
+        {"type": "DiskPressure",   "status": "False", "reason": "KubeletHasNoDiskPressure",   "message": "kubelet has no disk pressure"},
+        {"type": "PIDPressure",    "status": "False", "reason": "KubeletHasSufficientPID",     "message": "kubelet has sufficient PID available"},
+        {"type": "Ready",          "status": "True",  "reason": "KubeletReady",                "message": "kubelet is posting ready status"}
+      ],
+      "allocated_pods": 7
+    },
+    "worker-node-2": {
+      "name": "worker-node-2",
+      "status": "Ready",
+      "roles": ["worker"],
+      "capacity": {
+        "cpu": "4",
+        "memory": "8Gi",
+        "pods": "110"
+      },
+      "allocatable": {
+        "cpu": "3920m",
+        "memory": "7548Mi",
+        "pods": "110"
+      },
+      "taints": [],
+      "labels": {
+        "kubernetes.io/hostname": "worker-node-2",
+        "kubernetes.io/arch": "amd64",
+        "kubernetes.io/os": "linux",
+        "node-role.kubernetes.io/worker": ""
+      },
+      "conditions": [
+        {"type": "MemoryPressure", "status": "False", "reason": "KubeletHasSufficientMemory", "message": "kubelet has sufficient memory available"},
+        {"type": "DiskPressure",   "status": "False", "reason": "KubeletHasNoDiskPressure",   "message": "kubelet has no disk pressure"},
+        {"type": "PIDPressure",    "status": "False", "reason": "KubeletHasSufficientPID",     "message": "kubelet has sufficient PID available"},
+        {"type": "Ready",          "status": "True",  "reason": "KubeletReady",                "message": "kubelet is posting ready status"}
+      ],
+      "allocated_pods": 9
+    }
+  },
+  "namespaces": {
+    "data": {
+      "pods": {
+        "postgres-0": {
+          "name": "postgres-0",
+          "namespace": "data",
+          "phase": "Pending",
+          "node_name": null,
+          "labels": {
+            "app": "postgres",
+            "statefulset.kubernetes.io/pod-name": "postgres-0"
+          },
+          "conditions": [
+            {"type": "Initialized",   "status": "True",  "reason": null,             "message": null},
+            {"type": "Ready",         "status": "False", "reason": "ContainersNotReady", "message": "containers with unready status: [postgres]"},
+            {"type": "ContainersReady","status": "False","reason": "ContainersNotReady", "message": "containers with unready status: [postgres]"},
+            {"type": "PodScheduled",  "status": "False", "reason": "Unschedulable",  "message": "0/2 nodes are available: 2 persistentvolumeclaim \"postgres-data-postgres-0\" not found. preemption: 0/2 nodes are available: 2 Preemption is not helpful for scheduling."}
+          ],
+          "restart_count": 0,
+          "containers": [
+            {
+              "name": "postgres",
+              "image": "postgres:15.4",
+              "ready": false,
+              "restart_count": 0,
+              "state": "waiting",
+              "state_reason": "ContainerCreating",
+              "state_message": "waiting for volume to be mounted"
+            }
+          ],
+          "logs": {
+            "postgres": []
+          }
+        }
+      },
+      "deployments": {},
+      "services": {
+        "postgres": {
+          "name": "postgres",
+          "namespace": "data",
+          "type": "ClusterIP",
+          "cluster_ip": "None",
+          "selector": {"app": "postgres"},
+          "ports": [
+            {"name": "postgres", "port": 5432, "target_port": 5432, "protocol": "TCP"}
+          ],
+          "endpoints": [],
+          "endpoint_count": 0
+        },
+        "postgres-read": {
+          "name": "postgres-read",
+          "namespace": "data",
+          "type": "ClusterIP",
+          "cluster_ip": "10.96.33.201",
+          "selector": {"app": "postgres"},
+          "ports": [
+            {"name": "postgres", "port": 5432, "target_port": 5432, "protocol": "TCP"}
+          ],
+          "endpoints": [],
+          "endpoint_count": 0
+        }
+      },
+      "configmaps": {
+        "postgres-config": {
+          "name": "postgres-config",
+          "namespace": "data",
+          "data": {
+            "POSTGRES_DB": "appdb",
+            "POSTGRES_USER": "appuser",
+            "PGDATA": "/var/lib/postgresql/data/pgdata",
+            "MAX_CONNECTIONS": "100",
+            "SHARED_BUFFERS": "256MB"
+          },
+          "key_count": 5
+        }
+      },
+      "pvcs": {
+        "postgres-data-postgres-0": {
+          "name": "postgres-data-postgres-0",
+          "namespace": "data",
+          "phase": "Pending",
+          "storage_class": "fast-ssd",
+          "access_modes": ["ReadWriteOnce"],
+          "capacity": null,
+          "bound_pv": null,
+          "conditions": [
+            {
+              "type": "StorageClassNotFound",
+              "status": "True",
+              "reason": "ProvisioningFailed",
+              "message": "storageclass.storage.k8s.io \"fast-ssd\" not found"
+            }
+          ]
+        }
+      },
+      "ingresses": {},
+      "resource_quotas": {
+        "data-quota": {
+          "name": "data-quota",
+          "namespace": "data",
+          "hard": {
+            "requests.storage": "100Gi",
+            "persistentvolumeclaims": "10",
+            "pods": "20"
+          },
+          "used": {
+            "requests.storage": "0",
+            "persistentvolumeclaims": "1",
+            "pods": "1"
+          }
+        }
+      },
+      "events": [
+        {
+          "type": "Warning",
+          "reason": "ProvisioningFailed",
+          "message": "storageclass.storage.k8s.io \"fast-ssd\" not found",
+          "involved_object": {"kind": "PersistentVolumeClaim", "name": "postgres-data-postgres-0", "namespace": "data"},
+          "count": 18,
+          "last_time": "2024-01-15T11:30:05Z"
+        },
+        {
+          "type": "Warning",
+          "reason": "FailedScheduling",
+          "message": "0/2 nodes are available: 2 persistentvolumeclaim \"postgres-data-postgres-0\" not found. preemption: 0/2 nodes are available: 2 Preemption is not helpful for scheduling.",
+          "involved_object": {"kind": "Pod", "name": "postgres-0", "namespace": "data"},
+          "count": 18,
+          "last_time": "2024-01-15T11:30:07Z"
+        },
+        {
+          "type": "Normal",
+          "reason": "ExternalProvisioning",
+          "message": "Waiting for a volume to be created either by the external provisioner 'docker.io/hostpath' or manually created by system administrator.",
+          "involved_object": {"kind": "PersistentVolumeClaim", "name": "postgres-data-postgres-0", "namespace": "data"},
+          "count": 1,
+          "last_time": "2024-01-15T11:10:01Z"
+        }
+      ]
+    },
+    "default": {
+      "pods": {
+        "app-server-6d7c8f9b5-kp3qm": {
+          "name": "app-server-6d7c8f9b5-kp3qm",
+          "namespace": "default",
+          "phase": "Running",
+          "node_name": "worker-node-1",
+          "labels": {
+            "app": "app-server",
+            "pod-template-hash": "6d7c8f9b5"
+          },
+          "conditions": [
+            {"type": "Initialized",    "status": "True", "reason": null, "message": null},
+            {"type": "Ready",          "status": "True", "reason": null, "message": null},
+            {"type": "ContainersReady","status": "True", "reason": null, "message": null},
+            {"type": "PodScheduled",   "status": "True", "reason": null, "message": null}
+          ],
+          "restart_count": 0,
+          "containers": [
+            {
+              "name": "app-server",
+              "image": "mycompany/app-server:v3.2.1",
+              "ready": true,
+              "restart_count": 0,
+              "state": "running",
+              "state_reason": null,
+              "state_message": null
+            }
+          ],
+          "logs": {
+            "app-server": [
+              "2024-01-15T11:00:01Z INFO  app-server v3.2.1 started",
+              "2024-01-15T11:00:02Z WARN  Database connection pending — retrying every 5s",
+              "2024-01-15T11:05:00Z WARN  Database still unavailable after 5 minutes — running in degraded mode"
+            ]
+          }
+        }
+      },
+      "deployments": {
+        "app-server": {
+          "name": "app-server",
+          "namespace": "default",
+          "replicas_desired": 1,
+          "replicas_ready": 1,
+          "replicas_available": 1,
+          "selector": {"app": "app-server"},
+          "template_labels": {"app": "app-server"},
+          "conditions": [
+            {"type": "Available",   "status": "True", "reason": "MinimumReplicasAvailable", "message": "Deployment has minimum availability."},
+            {"type": "Progressing", "status": "True", "reason": "NewReplicaSetAvailable",   "message": "ReplicaSet \"app-server-6d7c8f9b5\" has successfully progressed."}
+          ],
+          "resource_limits": {"cpu": "500m", "memory": "512Mi"},
+          "resource_requests": {"cpu": "100m", "memory": "128Mi"}
+        }
+      },
+      "services": {
+        "kubernetes": {
+          "name": "kubernetes",
+          "namespace": "default",
+          "type": "ClusterIP",
+          "cluster_ip": "10.96.0.1",
+          "selector": {},
+          "ports": [{"name": "https", "port": 443, "target_port": 6443, "protocol": "TCP"}],
+          "endpoints": ["192.168.1.100:6443"],
+          "endpoint_count": 1
+        }
+      },
+      "configmaps": {},
+      "pvcs": {},
+      "ingresses": {},
+      "resource_quotas": {},
+      "events": []
+    }
+  }
+}

@@ -1,0 +1,51 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.backends.legacy:build"
+
+[project]
+name = "koby"
+version = "0.1.0"
+description = "KOBy"
+requires-python = ">=3.11"
+readme = "README.md"
+
+[tool.setuptools.packages.find]
+# Make both `backend` and `scripts` importable from the project root.
+# This allows:
+#   python -m scripts.ingest_knowledge_base
+#   from backend.rag.pipeline import retrieve
+where = ["."]
+include = ["backend*", "scripts*"]
+
+[tool.setuptools.package-data]
+"backend.evals" = ["dataset/*.json"]
+"knowledge_base" = ["*.md"]
+
+# Entry points
+[project.scripts]
+ingest-kb = "scripts.ingest_knowledge_base:main"
+run-evals = "backend.evals.run_evals:main"
+
+# pytest configuration
+[tool.pytest.ini_options]
+testpaths = ["backend/tests"]
+asyncio_mode = "auto"
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+
+# mypy
+[tool.mypy]
+python_version = "3.11"
+strict = false
+ignore_missing_imports = true
+warn_return_any = false
+
+# ruff (linting)
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I"]
+ignore = ["E501"]
