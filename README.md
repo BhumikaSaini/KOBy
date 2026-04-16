@@ -1,5 +1,7 @@
 # KOBy
 
+> Check out a quick demo video [here](https://www.tiny.cc/koby-demo/)
+
 KOBy is a multi-agent AI library that diagnoses and patches issues in distributed systems (Kubernetes
 cluster issues supported as of this release). An orchestrator agent breaks the problem down across a diagnosis team and a patching team, with a human approval gate before anything gets written to the cluster.
 
